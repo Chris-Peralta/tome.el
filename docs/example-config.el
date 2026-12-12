@@ -20,6 +20,12 @@
 ;; Colors besides blue, green, red, pink and yellow.
 (setopt voxmacs-hat-extra-colors '(navy apricot))
 
+;; Your own names for styles, as Cursorless's hat_color.csv and
+;; hat_shape.csv: "azure" names blue too, and "apricot" is no longer
+;; said.  voxmacs's names were measured; yours are not.
+(setopt voxmacs-hat-color-names '(("azure" . blue) ("apricot")))
+(setopt voxmacs-hat-shape-names '(("spark" . bolt)))
+
 ;; Change how a color looks.
 (with-eval-after-load 'voxmacs-hats
   (set-face-attribute 'voxmacs-hat-navy nil :foreground "#4060d0"))

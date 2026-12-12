@@ -88,7 +88,7 @@ any new commands have been chosen to limit mishearings and performance.
 | modifier chains | any length | up to three modifiers |
 | outside the editor | apps, mouse, media keys | nothing outside Emacs |
 | code cell | a notebook cell | the code from one "# %%" line to the next |
-| hat shapes and colors | turned on and off in Cursorless's settings | `voxmacs-hat-colors` turns default colors off, `voxmacs-hat-shapes` and `voxmacs-hat-extra-colors` turn shapes, navy, apricot and user colors three and four on |
+| hat shapes and colors | turned on and off in Cursorless's settings, named in hat_color.csv and hat_shape.csv | `voxmacs-hat-colors` turns default colors off, `voxmacs-hat-shapes` and `voxmacs-hat-extra-colors` turn shapes, navy, apricot and user colors three and four on; `voxmacs-hat-color-names` and `voxmacs-hat-shape-names` name them |
 | no hats | hats are always drawn | `voxmacs-hats` off draws none, and the hat words stop being commands |
 | your own commands | (Talon) `.talon` files, said anywhere in a chain | `phony-defun` rules of words, dictionaries, alternatives, optional words and final free words; said alone or anywhere in a chain |
 

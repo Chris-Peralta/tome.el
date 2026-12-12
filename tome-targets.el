@@ -195,7 +195,8 @@ modifier to widen, rather than the symbol there."
        ;; `voxmacs-hats-snapshot''s.
        (list (if-let* ((heard (or (cdr (assoc (list color letter (plist-get shape :shape)) voxmacs-chain-snapshot))
                                   (and voxmacs-run-snapshot
-                                       (voxmacs-hats-in-snapshot voxmacs-run-snapshot name
+                                       (voxmacs-hats-in-snapshot voxmacs-run-snapshot
+                                                                 (voxmacs-hats-spoken-style color (plist-get shape :shape))
                                                                  (voxmacs-words-letter-char letter))))))
                  ;; Where the hat was when the chain was heard.
                  (if (and (marker-buffer (car heard))

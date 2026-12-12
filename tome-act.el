@@ -287,19 +287,27 @@ keywords.  Return markers around each region \"that\" names afterwards."
 
 ;;;; For the user's phony rules
 
-;; As Cursorless's public Talon API: the rules `voxmacs-target' and
-;; `voxmacs-destination' say targets, and these functions act on their
-;; values.  All a user's command does is one voice command.
+;; As Cursorless's public Talon API: the phony interfaces
+;; `voxmacs-target' and `voxmacs-destination' say targets, and these
+;; functions act on their values.  A user's own provider of either
+;; replaces Tome's, `voxmacs-target/default' and
+;; `voxmacs-destination/default'; a target's value is a target plist, as
+;; `voxmacs-reader-target-p' checks.  All a user's command does is one
+;; voice command.
 
-(phony-defun voxmacs-destination ((position voxmacs-position) (target voxmacs-target))
+(phony-define-interface voxmacs-destination
   "Where `voxmacs-insert' puts text: \"to\" a target, replacing it, or
-\"before\" or \"after\" it."
+\"before\" or \"after\" it, as (:position POSITION :target TARGET)."
+  :module voxmacs :default voxmacs-destination/default)
+
+(phony-defun voxmacs-destination/default ((position voxmacs-position) (target voxmacs-target))
+  "Tome's `voxmacs-destination': a position and a target."
   :module voxmacs :interactive nil
   (list :position position :target target))
 
 (defun voxmacs--user-pieces (target)
   "The pieces the `voxmacs-target' value TARGET names, or refuse."
-  (let ((spec (voxmacs--infer-its (voxmacs-reader-target target))))
+  (let ((spec (voxmacs--infer-its target)))
     (when (voxmacs--store spec) (user-error "%s is not in a buffer" (plist-get spec :mark)))
     (or (voxmacs--pieces spec) (user-error "nothing there"))))
 
@@ -320,7 +328,7 @@ joined as \"copy\" joins them."
 (defun voxmacs-command (action target)
   "Run the voxmacs ACTION, named as `voxmacs-define-action' names it
 \(\"chuck\"), on TARGET, a `voxmacs-target' value."
-  (voxmacs--run-action action (voxmacs-reader-target target)))
+  (voxmacs--run-action action target))
 
 (defun voxmacs-insert (destination text)
   "Put TEXT at DESTINATION, a `voxmacs-destination' value."
@@ -331,8 +339,7 @@ joined as \"copy\" joins them."
 (defun voxmacs-reformat (target formatter)
   "Reformat what TARGET, a `voxmacs-target' value, names with FORMATTER,
 a word of the formatter slot (\"snake\")."
-  (voxmacs--run-action "format" (append (voxmacs-reader-target target)
-                                        (list :formatter formatter))))
+  (voxmacs--run-action "format" (append target (list :formatter formatter))))
 
 (provide 'voxmacs-act)
 ;;; voxmacs-act.el ends here

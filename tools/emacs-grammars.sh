@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Writes to $1 the grammar Emacs sends the helper for each vocabulary,
 # without the slots it fills at runtime, as a JSON object by vocabulary
-# name, which the Go tests compare with the vocabulary file's.
+# name, which tools/compat.sh has Incant compare with the vocabulary file.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tools/deps.sh

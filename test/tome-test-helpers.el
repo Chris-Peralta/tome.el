@@ -7,9 +7,9 @@
   (expand-file-name "../" (file-name-directory (or load-file-name buffer-file-name)))
   "Tome's directory, which holds its words, docs and test data.")
 
-;; Typed words are parsed by the helper tools/ert.sh builds.
+;; Typed words are parsed by the Incant tools/ert.sh names.
 (setq voxmacs-parse-program
-      (expand-file-name "../../incant/dist/incant" (file-name-directory (or load-file-name buffer-file-name))))
+      (or (getenv "INCANT_PROGRAM") (error "INCANT_PROGRAM is not set: run tools/ert.sh")))
 
 (defmacro voxmacs-test-with-buffer (text hats &rest body)
   "Run BODY in a selected buffer containing TEXT with HATS pinned.

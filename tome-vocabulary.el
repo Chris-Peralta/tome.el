@@ -386,7 +386,7 @@
 
 ;;;; Rules
 
-(voxmacs-rule target (awake) :role "list" :target ""
+(voxmacs-rule target (awake) :interface t :value voxmacs-reader-target :role "list" :target ""
   (span (? "and" span (? "and" span (? "and" span)))))
 (voxmacs-rule span (awake) :role "span" :target ""
   ((? chain) line connective number)

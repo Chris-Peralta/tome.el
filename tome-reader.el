@@ -196,10 +196,24 @@ gives them.  A list of several spans is (:items TARGETS)."
     (if (cdr items) (list :items items) (car items))))
 
 (defun voxmacs-reader--target (binding)
-  "Target plist from BINDING, a list or a span."
-  (if (equal (voxmacs-reader--role (car binding)) "span")
-      (voxmacs-reader--span (cdr binding))
-    (voxmacs-reader-target (cdr binding))))
+  "Target plist from BINDING, a list or a span, or what a user's provider
+of `voxmacs-target' gave."
+  (cond ((voxmacs-parse-provided (cdr binding)))
+        ((equal (voxmacs-reader--role (car binding)) "span") (voxmacs-reader--span (cdr binding)))
+        (t (voxmacs-reader-target (cdr binding)))))
+
+(defun voxmacs-reader-target-p (value)
+  "Whether VALUE is a target plist, the value of `voxmacs-target': several
+as (:items TARGETS), or one with :modifiers and a mark, hat, search or
+literal."
+  (and (plistp value)
+       (if (plist-member value :items)
+           (and (consp (plist-get value :items)) (seq-every-p #'voxmacs-reader-target-p (plist-get value :items)))
+         (and (plist-member value :modifiers)
+              (listp (plist-get value :modifiers))
+              (seq-some (lambda (key) (stringp (plist-get value key))) '(:mark :letter :search :literal))))))
+
+(setf (alist-get 'voxmacs-target voxmacs-provider-checks) #'voxmacs-reader-target-p)
 
 (defun voxmacs-reader--found (bindings text)
   "Target plist from a found rule's BINDINGS: TEXT searched for from the

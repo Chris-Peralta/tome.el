@@ -150,15 +150,53 @@ not taken for words that say nothing."
       (should-not (assq (intern base) (alist-get 'rules awake))))
     (should-not (seq-some (lambda (tm) (not (equal (alist-get 'chain tm) "alone"))) (alist-get 'templates dictation)))))
 
+(defun voxmacs-test--shipped-base ()
+  "The base vocabulary Incant ships, as `incant base -shipped' prints it."
+  (with-temp-buffer
+    (unless (zerop (call-process voxmacs-parse-program nil t nil "base" "-shipped"))
+      (error "incant base -shipped: %s" (buffer-string)))
+    (goto-char (point-min))
+    (json-parse-buffer :object-type 'alist :array-type 'list)))
+
+(defun voxmacs-test--vocabulary-file ()
+  (json-parse-string (with-temp-buffer
+                       (insert-file-contents (expand-file-name "grammar/vocabulary.json" voxmacs-test-tome-dir))
+                       (buffer-string))
+                     :object-type 'alist :array-type 'list))
+
 (ert-deftest voxmacs-grammar-base-names-are-the-shipped-base ()
-  (let ((base (json-parse-string (with-temp-buffer
-                                   (insert-file-contents (expand-file-name "../incant/base/base.json" voxmacs-test-tome-dir))
-                                   (buffer-string))
-                                 :object-type 'alist)))
+  (let ((base (voxmacs-test--shipped-base)))
     (should (equal voxmacs-grammar-base-names
                    (sort (cons "wake" (mapcar #'symbol-name (append (mapcar #'car (alist-get 'lists base))
                                                                     (mapcar #'car (alist-get 'rules base)))))
                          #'string<)))))
+
+;; The vocabulary file keeps the base's words, which measurement reads.
+(ert-deftest voxmacs-grammar-vocabulary-file-has-the-shipped-base ()
+  (let* ((base (voxmacs-test--shipped-base))
+         (file (voxmacs-test--vocabulary-file))
+         (lists (alist-get 'lists base))
+         (words (lambda (list) (mapcar (lambda (e) (alist-get 'words e)) (alist-get list lists))))
+         (values (lambda (&rest names)
+                   (sort (mapcan (lambda (list)
+                                   (mapcar (lambda (e) (cons (alist-get 'words e) (alist-get 'value e)))
+                                           (alist-get list lists)))
+                                 names)
+                         :key #'car)))
+         (sorted (lambda (alist) (sort (mapcar (lambda (e) (cons (symbol-name (car e)) (cdr e))) alist) :key #'car))))
+    (should (equal (mapcar (lambda (k) (alist-get k base)) '(wake sleep drop separator ender))
+                   (list (alist-get 'phrase (alist-get 'wake file)) (alist-get 'sleep file) (alist-get 'drop file)
+                         (alist-get 'separator (alist-get 'chain file)) (alist-get 'ender (alist-get 'chain file)))))
+    (dolist (list '(letter ordinal zero unit teen tens))
+      (should (equal (list list (funcall words list)) (list list (alist-get list (alist-get 'slots file))))))
+    (should (equal (funcall values 'letter) (funcall sorted (alist-get 'letters file))))
+    (should (equal (funcall values 'ordinal) (funcall sorted (alist-get 'ordinals file))))
+    (should (equal (funcall values 'zero 'unit 'teen 'tens) (funcall sorted (alist-get 'numbers file))))
+    (dolist (part '(awake dictation))
+      (dolist (rule '(small number))
+        (when-let* ((alts (alist-get rule (alist-get part (alist-get 'rules file)))))
+          (should (equal (list part rule (mapcar (lambda (a) (if (stringp a) a (alist-get 'text a))) (alist-get rule (alist-get 'rules base))))
+                         (list part rule alts))))))))
 
 (ert-deftest voxmacs-grammar-base-change ()
   (should-not (voxmacs-grammar-base-change))
