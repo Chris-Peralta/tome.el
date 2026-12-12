@@ -21,7 +21,7 @@ func writeFamiliesScript() error {
 	if err != nil {
 		return err
 	}
-	names, err := testset.ReadLines(filepath.Join(*root, "testdata", "family-commands.txt"))
+	names, err := testset.ReadLines(filepath.Join(*commands, "testdata", "family-commands.txt"))
 	if err != nil {
 		return err
 	}
@@ -49,5 +49,5 @@ func writeFamiliesScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "families-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "families-script.json"), append(data, '\n'), 0o644)
 }

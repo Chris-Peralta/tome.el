@@ -96,5 +96,5 @@ func writeEditsScript(name string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", name+".json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", name+".json"), append(data, '\n'), 0o644)
 }

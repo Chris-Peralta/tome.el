@@ -31,7 +31,7 @@ func writeEdits4Script() error {
 	if err != nil {
 		return err
 	}
-	names, err := testset.ReadLines(filepath.Join(*root, "testdata", "emacs-commands.txt"))
+	names, err := testset.ReadLines(filepath.Join(*commands, "testdata", "emacs-commands.txt"))
 	if err != nil {
 		return err
 	}
@@ -65,5 +65,5 @@ func writeEdits4Script() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "edits4-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "edits4-script.json"), append(data, '\n'), 0o644)
 }

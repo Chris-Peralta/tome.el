@@ -105,7 +105,7 @@
 
 ;; Scopes and marks defined in Lisp are said by their names: "take
 ;; email air", "chuck line top".
-(with-eval-after-load 'voxmacs
+(with-eval-after-load 'tome
   (voxmacs-define-scope "email"
     :containing (lambda (_ beg _end)
                   (save-excursion (goto-char beg) (bounds-of-thing-at-point 'email)))
@@ -119,7 +119,7 @@
 ;; spaceship", "put end" and "import open struct".  Defining a shipped
 ;; language again adds to it.  A language's words are heard in every
 ;; buffer and refused where the language lacks them.
-(with-eval-after-load 'voxmacs
+(with-eval-after-load 'tome
   (voxmacs-define-formatter "shout" (lambda (words) (concat (upcase (string-join words " ")) "!")))
   (voxmacs-define-language "ruby"
     :operators '(("spaceship" . " <=> "))

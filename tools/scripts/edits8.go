@@ -53,5 +53,5 @@ func writeEdits8Script() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "edits8-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "edits8-script.json"), append(data, '\n'), 0o644)
 }

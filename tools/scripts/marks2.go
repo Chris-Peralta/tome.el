@@ -72,5 +72,5 @@ func writeMarks2Script() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "marks2-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "marks2-script.json"), append(data, '\n'), 0o644)
 }

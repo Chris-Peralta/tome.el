@@ -39,7 +39,7 @@ func writeFreeWordsScript() error {
 		return err
 	}
 	var templates []string
-	data, err := os.ReadFile(filepath.Join(*root, "testdata", "freewords-templates.json"))
+	data, err := os.ReadFile(filepath.Join(*commands, "testdata", "freewords-templates.json"))
 	if err != nil {
 		return err
 	}
@@ -74,5 +74,5 @@ func writeFreeWordsScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "freewords-script.json"), append(out, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "freewords-script.json"), append(out, '\n'), 0o644)
 }

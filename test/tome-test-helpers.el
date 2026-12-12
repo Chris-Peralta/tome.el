@@ -1,11 +1,15 @@
 ;;; voxmacs-test-helpers.el --- Shared test utilities -*- lexical-binding: t -*-
 
 (require 'ert)
-(require 'voxmacs)
+(require 'tome)
+
+(defconst voxmacs-test-tome-dir
+  (expand-file-name "../" (file-name-directory (or load-file-name buffer-file-name)))
+  "Tome's directory, which holds its words, docs and test data.")
 
 ;; Typed words are parsed by the helper tools/ert.sh builds.
 (setq voxmacs-parse-program
-      (expand-file-name "../../dist/incant" (file-name-directory (or load-file-name buffer-file-name))))
+      (expand-file-name "../../incant/dist/incant" (file-name-directory (or load-file-name buffer-file-name))))
 
 (defmacro voxmacs-test-with-buffer (text hats &rest body)
   "Run BODY in a selected buffer containing TEXT with HATS pinned.

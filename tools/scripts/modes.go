@@ -134,7 +134,7 @@ func writeModesScript() error {
 	}
 	// Mixed mode: the mode phrases, commands from the main script, and
 	// half the prose.
-	main, err := testset.ReadScript(filepath.Join(*root, "testdata", "commands-script.json"))
+	main, err := testset.ReadScript(filepath.Join(*commands, "testdata", "commands-script.json"))
 	if err != nil {
 		return err
 	}
@@ -165,5 +165,5 @@ func writeModesScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "modes-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "modes-script.json"), append(data, '\n'), 0o644)
 }

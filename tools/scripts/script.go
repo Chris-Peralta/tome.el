@@ -23,7 +23,7 @@ const (
 )
 
 func loadGrammar() (*grammar.File, error) {
-	return grammar.Load(filepath.Join(*root, "grammar", "vocabulary.json"))
+	return grammar.Load(filepath.Join(*commands, "grammar", "vocabulary.json"))
 }
 
 func writeScript() error {
@@ -69,11 +69,11 @@ func writeScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "commands-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "commands-script.json"), append(data, '\n'), 0o644)
 }
 
 func readScript() (*testset.Script, error) {
-	return testset.ReadScript(filepath.Join(*root, "testdata", "commands-script.json"))
+	return testset.ReadScript(filepath.Join(*commands, "testdata", "commands-script.json"))
 }
 
 // runScriptSize spoken Emacs command names, drawn from the snapshot that
@@ -81,7 +81,7 @@ func readScript() (*testset.Script, error) {
 const runScriptSize = 120
 
 func writeRunScript() error {
-	names, err := testset.ReadLines(filepath.Join(*root, "testdata", "emacs-commands.txt"))
+	names, err := testset.ReadLines(filepath.Join(*commands, "testdata", "emacs-commands.txt"))
 	if err != nil {
 		return err
 	}
@@ -94,7 +94,7 @@ func writeRunScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "run-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "run-script.json"), append(data, '\n'), 0o644)
 }
 
 // writeMarksScript covers "this", "that", a scope alone and the actions
@@ -140,7 +140,7 @@ func writeMarksScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "marks-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "marks-script.json"), append(data, '\n'), 0o644)
 }
 
 // dictationPhrases are what "say" and the code formatters are measured on.
@@ -186,7 +186,7 @@ func writeDictationScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "dictate-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "dictate-script.json"), append(data, '\n'), 0o644)
 }
 
 const transferScriptSize = 120
@@ -238,7 +238,7 @@ func writeTransferScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "transfer-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "transfer-script.json"), append(data, '\n'), 0o644)
 }
 
 func joinWords(words []string) string { return strings.Join(words, " ") }
@@ -326,7 +326,7 @@ func writeListsScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "lists-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "lists-script.json"), append(data, '\n'), 0o644)
 }
 
 // scopesWords are the words scopes-script covers, each in at least
@@ -470,7 +470,7 @@ func writeScopesScript(name string, words []string, perWord int) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", name+".json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", name+".json"), append(data, '\n'), 0o644)
 }
 
 // spokenNumber says n (0 to 99) as the grammar's small rule does.
@@ -615,7 +615,7 @@ func writeCountsScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "counts-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "counts-script.json"), append(data, '\n'), 0o644)
 }
 
 const keysPerWord = 3
@@ -745,5 +745,5 @@ func writeKeysScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "keys-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "keys-script.json"), append(data, '\n'), 0o644)
 }

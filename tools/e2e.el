@@ -5,7 +5,7 @@
 ;; mic input VOXMACS_SINK (the null sink to play into).
 ;; Prints one JSON result line and exits 0 on success.
 
-(require 'voxmacs)
+(require 'tome)
 
 (defun e2e--env (name) (or (getenv name) (error "%s not set" name)))
 
@@ -25,7 +25,7 @@ an idle interactive Emacs would."
        (input (e2e--env "VOXMACS_INPUT"))
        (audio (expand-file-name (alist-get 'audio session) (file-name-directory session-file)))
        (fixture (with-temp-buffer
-                  (insert-file-contents (expand-file-name "../../testdata/sessions/fixture.txt" (file-name-directory load-file-name)))
+                  (insert-file-contents (expand-file-name "../testdata/sessions/fixture.txt" (file-name-directory load-file-name)))
                   (buffer-string)))
        (expect (alist-get 'expect session))
        (states (list "awake"))

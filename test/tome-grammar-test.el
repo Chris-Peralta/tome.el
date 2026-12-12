@@ -4,7 +4,7 @@
 (require 'voxmacs-test-helpers)
 
 (defconst voxmacs-test--conformance
-  (expand-file-name "../grammar/conformance.json" voxmacs-grammar--lisp-dir))
+  (expand-file-name "grammar/conformance.json" voxmacs-test-tome-dir))
 
 (defun voxmacs-test--expect->modifier (m)
   (let-alist m
@@ -86,7 +86,7 @@ sleeps or wakes here when the helper's state changes."
   "The vocabulary Emacs builds at load is grammar/vocabulary.json's."
   (should (equal (voxmacs-grammar-vocabulary)
                  (json-parse-string (with-temp-buffer
-                                      (insert-file-contents (expand-file-name "../grammar/vocabulary.json" voxmacs-grammar--lisp-dir))
+                                      (insert-file-contents (expand-file-name "grammar/vocabulary.json" voxmacs-test-tome-dir))
                                       (buffer-string))
                                     :object-type 'alist :array-type 'list))))
 
@@ -152,7 +152,7 @@ not taken for words that say nothing."
 
 (ert-deftest voxmacs-grammar-base-names-are-the-shipped-base ()
   (let ((base (json-parse-string (with-temp-buffer
-                                   (insert-file-contents (expand-file-name "../helper/base/base.json" voxmacs-grammar--lisp-dir))
+                                   (insert-file-contents (expand-file-name "../incant/base/base.json" voxmacs-test-tome-dir))
                                    (buffer-string))
                                  :object-type 'alist)))
     (should (equal voxmacs-grammar-base-names

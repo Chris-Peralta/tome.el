@@ -54,8 +54,7 @@ ELISP = f"""
 
 def elisp_tables():
     out = subprocess.run(
-        [os.environ.get("EMACS", "emacs"), "-Q", "-batch", "-L", os.path.join(ROOT, "lisp"),
-         "-l", "voxmacs-dictate", "--eval", ELISP],
+        [os.path.join(ROOT, "tools", "emacs.sh"), "-l", "voxmacs-dictate", "--eval", ELISP],
         check=True, capture_output=True, text=True)
     return json.loads(out.stdout)
 

@@ -6,8 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 tools/deps.sh
 out=$(realpath -m "$1")
-"${EMACS:-emacs}" -Q -batch -L lisp -L .deps/hatty.el -L .deps/cursorfree.el -L .deps/multiple-cursors.el \
-  -L .deps/phony.el -L .deps/simulacrum.el -l voxmacs \
+tools/emacs.sh -l tome \
   --eval "(with-temp-file \"$out\"
             (insert (let ((voxmacs-grammar--runtime-slots nil)) (json-serialize
                      (mapcar (lambda (v) (cons v (voxmacs-grammar-protocol-vocabulary v)))

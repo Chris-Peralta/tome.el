@@ -1,14 +1,22 @@
 ;;; tome.el --- Voice editing with hats -*- lexical-binding: t -*-
 
 ;; SPDX-License-Identifier: AGPL-3.0-or-later
+;; Version: 0.0.3
+;; Package-Requires: ((emacs "30.1") (voxmacs "0.0.3") (hatty "2.2.0") (cursorfree "1.1.0") (multiple-cursors "1.4.0") (phony "4.2.0"))
+;; URL: https://github.com/voxmacs/voxmacs
 
 ;;; Commentary:
 
 ;; Tome is voxmacs's command set: speak commands such as "chuck blue
 ;; air" to edit tokens marked with hatty hats.  It turns its own parts
-;; on and off with `voxmacs-mode'.
+;; on and off with `voxmacs-mode'.  See README.md.
 
 ;;; Code:
+
+;; Installing Tome makes it what voxmacs hears.
+;;;###autoload (with-eval-after-load 'voxmacs-mode (require 'tome))
+;;;###autoload (autoload 'voxmacs-tutorial "tome" nil t)
+;;;###autoload (autoload 'voxmacs-tutorial-code "tome" nil t)
 
 (require 'voxmacs-mode)
 (require 'voxmacs-vocabulary)

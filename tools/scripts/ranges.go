@@ -79,5 +79,5 @@ func writeRangesScript() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(*root, "testdata", "ranges-script.json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(*commands, "testdata", "ranges-script.json"), append(data, '\n'), 0o644)
 }
