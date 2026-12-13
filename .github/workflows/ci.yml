@@ -41,7 +41,9 @@ jobs:
           (markdown-inline "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "v0.4.1" "tree-sitter-markdown-inline/src"))))
           (mapc (quote treesit-install-language-grammar) (quote (python markdown markdown-inline))))'
       - id: incant
-        run: echo "dir=$(tools/incant-source.sh)" >> "$GITHUB_OUTPUT"
+        run: |
+          dir=$(tools/incant-source.sh)
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         with:
           path: ${{ steps.incant.outputs.dir }}/testdata/external/models
