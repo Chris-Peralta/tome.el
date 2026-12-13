@@ -1,0 +1,51 @@
+name: check
+on: [push, pull_request]
+# Tome's own tests start no Incant. Its compatibility job runs every test
+# against the incant.el it pins (tools/incant-el.pin) and the Incant
+# release that pins, then the regression on the committed clips against
+# the gates, with Incant's measurement tools at that release. The e2e
+# sessions, the bake-off and rendering clips stay local.
+jobs:
+  own:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: purcell/setup-emacs@v8.0
+        with:
+          version: '30.1'
+      - name: Tree-sitter Python and Markdown grammars for the scope tests
+        run: >
+          emacs -Q --batch --eval '(progn (setq treesit-language-source-alist
+          (quote ((python "https://github.com/tree-sitter/tree-sitter-python" "v0.23.6")
+          (markdown "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "v0.4.1" "tree-sitter-markdown/src")
+          (markdown-inline "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "v0.4.1" "tree-sitter-markdown-inline/src"))))
+          (mapc (quote treesit-install-language-grammar) (quote (python markdown markdown-inline))))'
+      - run: tools/ert.sh
+  compat:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+      - uses: purcell/setup-emacs@v8.0
+        with:
+          version: '30.1'
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg jq
+      - name: Tree-sitter Python and Markdown grammars for the scope tests
+        run: >
+          emacs -Q --batch --eval '(progn (setq treesit-language-source-alist
+          (quote ((python "https://github.com/tree-sitter/tree-sitter-python" "v0.23.6")
+          (markdown "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "v0.4.1" "tree-sitter-markdown/src")
+          (markdown-inline "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "v0.4.1" "tree-sitter-markdown-inline/src"))))
+          (mapc (quote treesit-install-language-grammar) (quote (python markdown markdown-inline))))'
+      - id: incant
+        run: echo "dir=$(tools/incant-source.sh)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.incant.outputs.dir }}/testdata/external/models
+          key: models-dictation-${{ hashFiles('.deps/incant-src-*/tools/fetch-testdata/manifest.txt') }}
+      - run: ${{ steps.incant.outputs.dir }}/tools/fetch-testdata/fetch.sh models dictation
+      - run: tools/compat.sh
+      - run: ${{ steps.incant.outputs.dir }}/tools/regression.sh .

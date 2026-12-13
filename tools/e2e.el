@@ -1,8 +1,9 @@
 ;;; e2e.el --- Drive the real helper and Emacs through one session clip -*- lexical-binding: t -*-
 
-;; Environment: INCANT_SESSION (rendered session JSON), INCANT_INPUT
-;; (file or mic), INCANT_HELPER_ARGS (extra helper arguments), and for
-;; mic input INCANT_SINK (the null sink to play into).
+;; Environment: INCANT_PROGRAM (the helper), INCANT_SESSION (rendered
+;; session JSON), INCANT_INPUT (file or mic), INCANT_HELPER_ARGS (extra
+;; helper arguments), and for mic input INCANT_SINK (the null sink to
+;; play into).
 ;; Prints one JSON result line and exits 0 on success.
 
 (require 'tome)
@@ -43,7 +44,8 @@ an idle interactive Emacs would."
         (mapcar (pcase-lambda (`(,color ,char (,line ,col))) (list color (string-to-char char) (cons line col)))
                 (alist-get 'hats session)))
   ;; A file and the test's own microphone are one run's, never a shared daemon's.
-  (setq incant-transport 'stdio)
+  (setq incant-transport 'stdio
+        incant-program (e2e--env "INCANT_PROGRAM"))
   (setq incant-args
         (append (split-string (or (getenv "INCANT_HELPER_ARGS") ""))
                 (when (equal input "file") (list "-input" audio "-realtime"))))

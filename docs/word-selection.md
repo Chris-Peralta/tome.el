@@ -49,13 +49,15 @@ When choosing candidates:
 
 ## How to run it
 
-Commands run from `incant/`, beside Tome. Fetch the test data first
-(`incant/tools/fetch-testdata/fetch.sh`). Rendering and bake-offs are heavy:
-run one at a time, with the default workers.
+Measurements run with Incant's tools, at the release Tome is checked
+against. From Tome's directory, `tome=$PWD; cd "$(tools/incant-source.sh)"`;
+the commands below run there, with `$tome` naming Tome. Fetch the test
+data first (`tools/fetch-testdata/fetch.sh`). Rendering and bake-offs are
+heavy: run one at a time, with the default workers.
 
 ### 1. Measure the current words
 
-Add a line to `tome/testdata/sets.json` with a `sample` listing the slot
+Add a line to Tome's `testdata/sets.json` with a `sample` listing the slot
 entries to measure, then write and render it:
 
 ```json
@@ -64,16 +66,16 @@ entries to measure, then write and render it:
 ```
 
 ```sh
-go run ./cmd/testaudio -commands ../tome edits7-script
-go run ./cmd/testaudio -commands ../tome edits7-tts
-go run ./cmd/bakeoff -commands ../tome -config "$(cat tools/bakeoff/chosen)" \
+go run ./cmd/testaudio -commands "$tome" edits7-script
+go run ./cmd/testaudio -commands "$tome" edits7-tts
+go run ./cmd/bakeoff -commands "$tome" -config "$(cat tools/bakeoff/chosen)" \
   -set edits7-tts -conditions clean,reverb,snr20 -tag edits7 \
-  -slots ../tome/testdata/mode-words.json -fill emacs=../tome/testdata/emacs-commands.txt
-go run ./cmd/bakeoff -commands ../tome -report-tag edits7 report
+  -slots "$tome"/testdata/mode-words.json -fill emacs="$tome"/testdata/emacs-commands.txt
+go run ./cmd/bakeoff -commands "$tome" -report-tag edits7 report
 ```
 
 The report prints accuracy per set and condition, and the summary JSON
-in `incant/testdata/external/bakeoff/` has `word_error_rates`, the share of
+in `testdata/external/bakeoff/` has `word_error_rates`, the share of
 each word's clips that went wrong. Look at what a weak word was heard
 as in the results JSONL.
 
@@ -89,35 +91,35 @@ Keep candidate rounds out of the repo, in a scratch directory:
 3. Render it and run it against the scratch grammar:
 
 ```sh
-go run ./cmd/testaudio -commands ../tome -script SCRATCH/cands.json -set cands-tts render
-go run ./cmd/bakeoff -commands ../tome -config "$(cat tools/bakeoff/chosen)" \
+go run ./cmd/testaudio -commands "$tome" -script SCRATCH/cands.json -set cands-tts render
+go run ./cmd/bakeoff -commands "$tome" -config "$(cat tools/bakeoff/chosen)" \
   -grammar SCRATCH/vocabulary.json -set cands-tts \
   -conditions clean,reverb,snr20 -tag cands \
-  -slots ../tome/testdata/mode-words.json -fill emacs=../tome/testdata/emacs-commands.txt
+  -slots "$tome"/testdata/mode-words.json -fill emacs="$tome"/testdata/emacs-commands.txt
 ```
 
 Screen false commands with the new words on negatives (minutes, the
 same clips every run):
 
 ```sh
-go run ./cmd/bakeoff -commands ../tome -config "$(cat tools/bakeoff/chosen)" \
+go run ./cmd/bakeoff -commands "$tome" -config "$(cat tools/bakeoff/chosen)" \
   -grammar SCRATCH/vocabulary.json -set negatives -asleep none -sample 0.25 \
-  -tag neg-cands -slots ../tome/testdata/mode-words.json
+  -tag neg-cands -slots "$tome"/testdata/mode-words.json
 ```
 
 ### 3. Rename
 
-1. Change the word in `tome/tome-vocabulary.el`, run
-   `tome/tools/phony-export.sh`, and add or update a case in
-   `tome/grammar/conformance.json`.
+1. Change the word in `tome-vocabulary.el`, run
+   `tools/phony-export.sh`, and add or update a case in
+   `grammar/conformance.json`.
 2. If the word names an action or command, rename its
    `tome-define-action` or `incant-define-command` to the new words,
-   then run `tome/tools/docs.sh`.
+   then run `tools/docs.sh`.
 3. Update [differences.md](differences.md) when the word
    now differs from Cursorless or Talon, or no longer does.
 4. Regenerate the audio that says the word: `testaudio NAME-script` (or
    `go run ./tools/scripts NAME` in Tome, for a set without a sample) and
    `NAME-tts` for each affected set, then `spliced`, `sessions` and
    `subset`.
-5. Run `incant/tools/regression.sh tome --update`, then `tools/check.sh` on
-   an idle machine.
+5. Run `"$(tools/incant-source.sh)"/tools/regression.sh . --update`, then
+   `tools/check.sh` on an idle machine.

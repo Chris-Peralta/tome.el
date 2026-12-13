@@ -351,6 +351,7 @@ their order noted as while incant.el is phony's engine."
       (should (string-search "incant.el leaves out `tome-test-loop'" (buffer-string))))))
 
 (ert-deftest tome-overlap-warnings-are-quick-for-many-user-rules ()
+  :tags '(incant)
   (let ((rules (cl-loop for i below 200 collect (intern (format "tome-test-many-%d" i)))))
     (unwind-protect
         (progn
@@ -554,6 +555,7 @@ left out at export, with a warning, and Tome's targets stay."
 (ert-deftest tome-user-phony-rule-overrides-command-set-words ()
   "A user's command taking a command set's words runs instead of it,
 with a warning naming both; one with words of its own has none."
+  :tags '(incant)
   (unwind-protect
       (progn
         (phony-define-dictionary tome-test-hat '(("air" . "air") ("bomb" . "bomb")))
@@ -575,6 +577,7 @@ with a warning naming both; one with words of its own has none."
 (ert-deftest tome-user-rule-overlaps-are-found-with-renamed-base-words ()
   "A user's rule taking a command's words as the user renamed the base's
 is warned of; one with the words before the rename is not."
+  :tags '(incant)
   (let ((incant-spoken-forms '(("three" . "tree"))))
     (unwind-protect
         (progn

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Runs Tome's ERT suite against the pinned dependencies.
+# Runs Tome's own ERT suite against the pinned dependencies, with no
+# Incant: typed words are parsed as the record, test/parses.eld, says
+# Incant parsed them. Tests tagged `incant' start Incant and run in
+# tools/compat.sh only.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tools/deps.sh
-# Typed words are parsed by the Incant Tome is checked against.
-INCANT_PROGRAM=$(../incant.el/tools/incant-bin.sh)
-export INCANT_PROGRAM
-# The parser reads no Incant config of the user's.
+unset INCANT_ERT INCANT_PROGRAM
 INCANT_CONFIG_DIR=$(mktemp -d)
 export INCANT_CONFIG_DIR
 trap 'rm -rf "$INCANT_CONFIG_DIR"' EXIT
 loads=(); for f in test/*-test.el; do loads+=(-l "$f"); done
-tools/emacs.sh "${loads[@]}" -f ert-run-tests-batch-and-exit
+tools/emacs.sh "${loads[@]}" --eval '(ert-run-tests-batch-and-exit (quote (not (tag incant))))'

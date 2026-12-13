@@ -165,6 +165,7 @@ not taken for words that say nothing."
                      :object-type 'alist :array-type 'list))
 
 (ert-deftest tome-grammar-base-names-are-the-shipped-base ()
+  :tags '(incant)
   (let ((base (tome-test--shipped-base)))
     (should (equal incant-grammar-base-names
                    (sort (cons "wake" (mapcar #'symbol-name (append (mapcar #'car (alist-get 'lists base))
@@ -173,6 +174,7 @@ not taken for words that say nothing."
 
 ;; The vocabulary file keeps the base's words, which measurement reads.
 (ert-deftest tome-grammar-vocabulary-file-has-the-shipped-base ()
+  :tags '(incant)
   (let* ((base (tome-test--shipped-base))
          (file (tome-test--vocabulary-file))
          (lists (alist-get 'lists base))

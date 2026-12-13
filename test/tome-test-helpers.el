@@ -7,9 +7,9 @@
   (expand-file-name "../" (file-name-directory (or load-file-name buffer-file-name)))
   "Tome's directory, which holds its words, docs and test data.")
 
-;; Typed words are parsed by the Incant tools/ert.sh names.
-(setq incant-parse-program
-      (or (getenv "INCANT_PROGRAM") (error "INCANT_PROGRAM is not set: run tools/ert.sh")))
+;; Typed words are parsed as Incant parsed them (incant-ert.el).
+(require 'incant-ert)
+(incant-ert-use (expand-file-name "test/parses.eld" tome-test-tome-dir))
 
 (defmacro tome-test-with-buffer (text hats &rest body)
   "Run BODY in a selected buffer containing TEXT with HATS pinned.
