@@ -196,6 +196,7 @@
                   (tome-say-repeat-that . "(incant-define-command \"repeat that\"")))
     (pcase-let ((`(,buffer . ,point) (find-function-noselect (car case))))
       (with-current-buffer buffer
+        (goto-char point)
         (should (string-prefix-p (cdr case) (buffer-substring point (line-end-position))))))))
 
 (ert-deftest tome-say-commands-run-from-m-x ()
