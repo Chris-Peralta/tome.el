@@ -1,18 +1,18 @@
-Voxmacs tutorial.
+Tome tutorial.
 
 Each step tells you what to say and what you should see happen.  This
 is a private copy, so change it freely.  No microphone?  Type any
-command with M-x voxmacs-run-command instead; it does exactly what
+command with M-x incant-run-command instead; it does exactly what
 saying it would.
 
 
 * START LISTENING
 =================
 
->> Type M-x voxmacs-on.
+>> Type M-x incant-on.
 
    Expect: the mode line shows Vox:... for a few seconds while the
-   recognizer loads, then Vox:AWAKE.  From now on voxmacs hears every
+   recognizer loads, then Vox:AWAKE.  From now on Tome hears every
    command you say.
 
 
@@ -320,7 +320,7 @@ after typing is what you typed.
 
 >> Say "chuck" and the hat of any word.
 
-   Expect: nothing happens.  Asleep, voxmacs only listens for the wake
+   Expect: nothing happens.  Asleep, Tome only listens for the wake
    phrase, so you can talk to people freely.
 
 >> Say "wake up", pause for a moment, then repeat the chuck.
@@ -329,7 +329,7 @@ after typing is what you typed.
    A command said right on top of the wake phrase is sometimes missed,
    which is why you pause.
 
-M-x voxmacs-sleep and M-x voxmacs-wake do the same from the keyboard.
+M-x incant-sleep and M-x incant-wake do the same from the keyboard.
 
 
 * SCOPES
@@ -347,7 +347,7 @@ the target from the word to something bigger:
 For example "chuck funk blue sun" deletes the whole function containing
 the word with the blue hat on its "s".
 
->> Type M-x voxmacs-tutorial-code.
+>> Type M-x tome-tutorial-code.
 
    Expect: a Python practice file opens in a second window, with its
    own say-and-expect steps.  Come back here when you are done.
@@ -462,7 +462,7 @@ text, so it ends the command.
 "macro record", then commands, then "macro stop" makes a keyboard macro
 of what you say and type; "macro play" or C-x e runs it and "macro save as <name>" keeps it for "macro
 play <name>".  "brief <word>" types an abbreviation ("brief argument"
-types arg); add your own in voxmacs-abbreviations.
+types arg); add your own in tome-abbreviations.
 
 
 * RUN EMACS COMMANDS
@@ -490,27 +490,27 @@ name could be any command.
 answer the questions commands ask, such as a file name you typed.
 Names with digits or punctuation, and names like eww or gnus that are
 not English words, are hard or impossible to say; see
-voxmacs-command-spellings.
+tome-command-spellings.
 
 
 * WHEN SOMETHING GOES WRONG
 ===========================
 
->> Type M-x voxmacs-record-session, say the command that misbehaved,
-   then type M-x voxmacs-record-session again.
+>> Type M-x incant-record-session, say the command that misbehaved,
+   then type M-x incant-record-session again.
 
    Expect: a message naming a new directory under
-   ~/.emacs.d/voxmacs-recordings/ that holds the audio, what the
+   ~/.emacs.d/tome-recordings/ that holds the audio, what the
    recognizer heard, and the buffer before and after.  It can become a
    test.
 
-The buffer *voxmacs-log* shows what the recognizer hears as you speak.
+The buffer *incant-log* shows what the recognizer hears as you speak.
 
 
 * STOP LISTENING
 ================
 
->> Type M-x voxmacs-off.
+>> Type M-x incant-off.
 
    Expect: Vox:off in the mode line; the microphone is closed.  Hats
    stay visible.
@@ -625,8 +625,8 @@ The buffer *voxmacs-log* shows what the recognizer hears as you speak.
   force <language> /                set / unset the buffer's language
     clear language mode
 
-  M-x voxmacs-on / voxmacs-off      start and stop listening
-  M-x voxmacs-run-command           type a command instead of saying it
-  M-x voxmacs-record-session        record a problem
+  M-x incant-on / incant-off      start and stop listening
+  M-x incant-run-command           type a command instead of saying it
+  M-x incant-record-session        record a problem
 
-That is everything voxmacs does today.
+That is everything Tome does today.

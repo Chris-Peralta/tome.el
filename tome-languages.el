@@ -1,4 +1,4 @@
-;;; voxmacs-languages.el --- Code in another language than the buffer's -*- lexical-binding: t -*-
+;;; tome-languages.el --- Code in another language than the buffer's -*- lexical-binding: t -*-
 
 ;; SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -18,11 +18,11 @@
 (declare-function org-src-get-lang-mode "org-src" (lang))
 (declare-function markdown-get-lang-mode "markdown-mode" (lang))
 
-(defvar-local voxmacs-language nil
+(defvar-local tome-language nil
   "Language forced in this buffer by \"force <language>\", a name as Org
 source blocks use, such as \"python\".  nil follows the major mode.")
 
-(defconst voxmacs-languages--modes
+(defconst tome-languages--modes
   '(("python" python python-ts-mode python-mode)
     ("json" json json-ts-mode js-json-mode)
     ("js" javascript js-ts-mode js-mode)
@@ -51,17 +51,17 @@ source blocks use, such as \"python\".  nil follows the major mode.")
   "Language name, tree-sitter grammar, tree-sitter mode, then other modes.
 A language whose mode derives from another's comes first.")
 
-(defconst voxmacs-languages--aliases
+(defconst tome-languages--aliases
   '(("javascript" . "js") ("ts" . "typescript") ("c++" . "cpp") ("cs" . "csharp")
     ("bash" . "sh") ("shell" . "sh") ("zsh" . "sh") ("py" . "python")
     ("emacs-lisp" . "elisp") ("md" . "markdown") ("yml" . "yaml")))
 
-(defun voxmacs-languages-mode (name)
+(defun tome-languages-mode (name)
   "Major mode for language NAME: its tree-sitter mode when the grammar is
 installed, else the first other mode defined, or nil."
   (let* ((name (downcase name))
-         (name (or (cdr (assoc name voxmacs-languages--aliases)) name))
-         (entry (or (assoc name voxmacs-languages--modes)
+         (name (or (cdr (assoc name tome-languages--aliases)) name))
+         (entry (or (assoc name tome-languages--modes)
                     (list name (intern name) (intern (concat name "-ts-mode")) (intern (concat name "-mode")))))
          (grammar (nth 1 entry)))
     (seq-find (lambda (mode)
@@ -72,43 +72,43 @@ installed, else the first other mode defined, or nil."
 
 ;;;; Code blocks
 
-(defun voxmacs-languages-name (pos)
+(defun tome-languages-name (pos)
   "The language at POS, a name such as \"python\": the forced one, a code
 block's or the major mode's, or nil."
-  (if-let* ((name (or voxmacs-language (nth 2 (voxmacs-languages-block-at pos)))))
+  (if-let* ((name (or tome-language (nth 2 (tome-languages-block-at pos)))))
       (let ((name (downcase name)))
-        (or (cdr (assoc name voxmacs-languages--aliases)) name))
-    (car (seq-find (lambda (e) (seq-some #'derived-mode-p (nthcdr 2 e))) voxmacs-languages--modes))))
+        (or (cdr (assoc name tome-languages--aliases)) name))
+    (car (seq-find (lambda (e) (seq-some #'derived-mode-p (nthcdr 2 e))) tome-languages--modes))))
 
-(defun voxmacs-languages-block-mode (name)
+(defun tome-languages-block-mode (name)
   "Major mode for code blocks in language NAME, from `org-src-lang-modes'
 or `markdown-code-lang-modes' first.  A mode with a tree-sitter variant
 becomes it when the grammar is installed."
   (let ((mode (cond ((and (derived-mode-p 'org-mode) (fboundp 'org-src-get-lang-mode))
                      (org-src-get-lang-mode name))
                     ((fboundp 'markdown-get-lang-mode) (markdown-get-lang-mode name)))))
-    (cond ((not (fboundp mode)) (voxmacs-languages-mode name))
-          ((when-let* ((entry (seq-find (lambda (e) (memq mode (nthcdr 2 e))) voxmacs-languages--modes)))
-             (voxmacs-languages-mode (car entry))))
+    (cond ((not (fboundp mode)) (tome-languages-mode name))
+          ((when-let* ((entry (seq-find (lambda (e) (memq mode (nthcdr 2 e))) tome-languages--modes)))
+             (tome-languages-mode (car entry))))
           (t mode))))
 
-(defvar-local voxmacs-languages--blocks-cache nil
-  "(TICK . BLOCKS) for `voxmacs-languages--blocks'.")
+(defvar-local tome-languages--blocks-cache nil
+  "(TICK . BLOCKS) for `tome-languages--blocks'.")
 
-(defun voxmacs-languages--markdown-p ()
+(defun tome-languages--markdown-p ()
   (string-match-p "\\`\\(gfm\\|markdown\\)" (symbol-name major-mode)))
 
-(defun voxmacs-languages--blocks ()
+(defun tome-languages--blocks ()
   "Code blocks with a language in this Org or Markdown buffer, as
 \(BEG END LANGUAGE) around their contents."
   (let ((tick (buffer-chars-modified-tick)))
-    (unless (eql (car voxmacs-languages--blocks-cache) tick)
-      (setq voxmacs-languages--blocks-cache
-            (cons tick (cond ((derived-mode-p 'org-mode) (voxmacs-languages--org-blocks))
-                             ((voxmacs-languages--markdown-p) (voxmacs-languages--markdown-blocks))))))
-    (cdr voxmacs-languages--blocks-cache)))
+    (unless (eql (car tome-languages--blocks-cache) tick)
+      (setq tome-languages--blocks-cache
+            (cons tick (cond ((derived-mode-p 'org-mode) (tome-languages--org-blocks))
+                             ((tome-languages--markdown-p) (tome-languages--markdown-blocks))))))
+    (cdr tome-languages--blocks-cache)))
 
-(defun voxmacs-languages--org-blocks ()
+(defun tome-languages--org-blocks ()
   (let ((case-fold-search t) out)
     (save-excursion
       (goto-char (point-min))
@@ -119,7 +119,7 @@ becomes it when the grammar is installed."
             (push (list beg (line-beginning-position) language) out)))))
     (nreverse out)))
 
-(defun voxmacs-languages--markdown-blocks ()
+(defun tome-languages--markdown-blocks ()
   (let (out)
     (save-excursion
       (goto-char (point-min))
@@ -134,33 +134,33 @@ becomes it when the grammar is installed."
             (forward-line 1)))))
     (nreverse out)))
 
-(defun voxmacs-languages-block-at (pos)
+(defun tome-languages-block-at (pos)
   "The code block (BEG END LANGUAGE) whose contents hold POS, or nil."
-  (seq-find (lambda (b) (and (<= (car b) pos) (<= pos (nth 1 b)))) (voxmacs-languages--blocks)))
+  (seq-find (lambda (b) (and (<= (car b) pos) (<= pos (nth 1 b)))) (tome-languages--blocks)))
 
 ;;;; Embedded code
 
-(defun voxmacs-languages-code-p ()
+(defun tome-languages-code-p ()
   "Whether this buffer holds code in another language than its mode's."
-  (and (or voxmacs-language (voxmacs-languages--blocks)) t))
+  (and (or tome-language (tome-languages--blocks)) t))
 
-(defun voxmacs-languages-embedded (pos)
+(defun tome-languages-embedded (pos)
   "(BEG END MODE) of the code around POS that needs another major mode:
 the whole buffer under a forced language, or the code block there."
-  (if voxmacs-language
-      (when-let* ((mode (voxmacs-languages-mode voxmacs-language))
+  (if tome-language
+      (when-let* ((mode (tome-languages-mode tome-language))
                   ((not (eq mode major-mode))))
         (list (point-min) (point-max) mode))
-    (when-let* ((block (voxmacs-languages-block-at pos))
-                (mode (voxmacs-languages-block-mode (nth 2 block))))
+    (when-let* ((block (tome-languages-block-at pos))
+                (mode (tome-languages-block-mode (nth 2 block))))
       (list (car block) (nth 1 block) mode))))
 
-(defun voxmacs-languages-buffer (embedded)
+(defun tome-languages-buffer (embedded)
   "A hidden buffer holding the EMBEDDED code in its mode.  Mode hooks do
 not run, so that nothing such as a language server starts there."
   (pcase-let ((`(,beg ,end ,mode) embedded))
     (let ((text (buffer-substring-no-properties beg end))
-          (buffer (get-buffer-create " *voxmacs-code*")))
+          (buffer (get-buffer-create " *tome-code*")))
       (with-current-buffer buffer
         (unless (eq major-mode mode)
           (let ((inhibit-message t) (message-log-max nil))
@@ -170,5 +170,5 @@ not run, so that nothing such as a language server starts there."
           (insert text)))
       buffer)))
 
-(provide 'voxmacs-languages)
-;;; voxmacs-languages.el ends here
+(provide 'tome-languages)
+;;; tome-languages.el ends here

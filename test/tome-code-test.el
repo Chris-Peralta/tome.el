@@ -1,22 +1,22 @@
-;;; voxmacs-code-test.el --- Code in the language at point -*- lexical-binding: t -*-
+;;; tome-code-test.el --- Code in the language at point -*- lexical-binding: t -*-
 
-(require 'voxmacs-test-helpers)
+(require 'tome-test-helpers)
 (require 'org)
 
-(defun voxmacs-test--code (mode before &rest commands)
+(defun tome-test--code (mode before &rest commands)
   "Buffer text in MODE after saying COMMANDS in BEFORE, with point shown
 as | in both, at the end when BEFORE has none."
-  (voxmacs-test-with-buffer (string-replace "|" "" before) nil
+  (tome-test-with-buffer (string-replace "|" "" before) nil
     (delay-mode-hooks (funcall mode))
     (goto-char (if (string-search "|" before) (1+ (string-search "|" before)) (point-max)))
-    (apply #'voxmacs-test-from-timer commands)
+    (apply #'tome-test-from-timer commands)
     (insert "|")
     (buffer-string)))
 
 ;; Each row: the language, the text before with point at | (or at the
 ;; end), what is said, and the text after.  A refused command leaves the
 ;; text as it was.
-(defconst voxmacs-test--code-rows
+(defconst tome-test--code-rows
   '(("python" "x" "math plus" "x + |")
     ("python" "x " "math times equals" "x *= |")
     ("python" "if x" "is not none" "if x is not None|")
@@ -142,30 +142,30 @@ as | in both, at the end when BEFORE has none."
     ("python" "a" "funk wrap push line" "a|"))
   "What each language types.")
 
-(defun voxmacs-test--in (language before &rest commands)
-  "`voxmacs-test--code' in a text buffer whose code is in LANGUAGE, as
+(defun tome-test--in (language before &rest commands)
+  "`tome-test--code' in a text buffer whose code is in LANGUAGE, as
 \"force\" sets it where Emacs has a mode for it."
-  (apply #'voxmacs-test--code (lambda () (text-mode) (setq voxmacs-language language)) before commands))
+  (apply #'tome-test--code (lambda () (text-mode) (setq tome-language language)) before commands))
 
-(ert-deftest voxmacs-code-languages ()
-  (let ((voxmacs-snippet-functions (list :names #'ignore)))
-    (pcase-dolist (`(,language ,before ,said ,after) voxmacs-test--code-rows)
-      (should (equal (list language said (apply #'voxmacs-test--in language before (ensure-list said)))
+(ert-deftest tome-code-languages ()
+  (let ((tome-snippet-functions (list :names #'ignore)))
+    (pcase-dolist (`(,language ,before ,said ,after) tome-test--code-rows)
+      (should (equal (list language said (apply #'tome-test--in language before (ensure-list said)))
                      (list language said after))))))
 
-(ert-deftest voxmacs-code-follows-the-major-mode ()
-  (should (equal (voxmacs-test--code #'python-mode "x" "math plus") "x + |"))
-  (should (equal (voxmacs-test--code #'emacs-lisp-mode "" "math plus") "(+ |)"))
-  (should (equal (voxmacs-test--code #'text-mode "x" "math plus") "x|"))
-  (should (equal (voxmacs-test--code #'js-json-mode "x" "is equal") "x|")))
+(ert-deftest tome-code-follows-the-major-mode ()
+  (should (equal (tome-test--code #'python-mode "x" "math plus") "x + |"))
+  (should (equal (tome-test--code #'emacs-lisp-mode "" "math plus") "(+ |)"))
+  (should (equal (tome-test--code #'text-mode "x" "math plus") "x|"))
+  (should (equal (tome-test--code #'js-json-mode "x" "is equal") "x|")))
 
-(ert-deftest voxmacs-code-definitions-are-consistent ()
-  (pcase-dolist (`(,language . ,own) voxmacs-code-languages)
-    (let ((props (voxmacs-code--properties language)))
+(ert-deftest tome-code-definitions-are-consistent ()
+  (pcase-dolist (`(,language . ,own) tome-code-languages)
+    (let ((props (tome-code--properties language)))
       (when-let* ((parent (plist-get own :extends)))
-        (should (assoc parent voxmacs-code-languages)))
+        (should (assoc parent tome-code-languages)))
       (when (plist-get props :function)
-        (should (member (plist-get props :naming) (voxmacs-dictate-formatters)))
+        (should (member (plist-get props :naming) (tome-dictate-formatters)))
         (should (= 1 (cl-count-if (lambda (f) (string-search "%s" f))
                                   (list (car (plist-get props :function)) (cdr (plist-get props :function)))))))
       (dolist (key '(:operators :comparisons :keywords :types :phrases :annotations))
@@ -193,66 +193,66 @@ as | in both, at the end when BEFORE has none."
                              (string-match-p "[$`]" (replace-regexp-in-string
                                                      "\\$\\([0-9]+\\|{[0-9]+:[^}$`]*}\\)" "" template)))))))))
 
-(ert-deftest voxmacs-code-follows-code-blocks-and-forced-languages ()
-  (should (equal (voxmacs-test--code #'org-mode "#+begin_src python\nx|\n#+end_src\n" "math minus")
+(ert-deftest tome-code-follows-code-blocks-and-forced-languages ()
+  (should (equal (tome-test--code #'org-mode "#+begin_src python\nx|\n#+end_src\n" "math minus")
                  "#+begin_src python\nx - |\n#+end_src\n"))
-  (should (equal (voxmacs-test--code #'org-mode "#+begin_src emacs-lisp\n|\n#+end_src\n" "math minus")
+  (should (equal (tome-test--code #'org-mode "#+begin_src emacs-lisp\n|\n#+end_src\n" "math minus")
                  "#+begin_src emacs-lisp\n(- |)\n#+end_src\n"))
-  (should (equal (voxmacs-test--code #'text-mode "" "force python" "put import") "import |")))
+  (should (equal (tome-test--code #'text-mode "" "force python" "put import") "import |")))
 
-(ert-deftest voxmacs-code-php-mode-is-php-though-it-derives-from-c-mode ()
+(ert-deftest tome-code-php-mode-is-php-though-it-derives-from-c-mode ()
   (unless (require 'php-mode nil t)
     (define-derived-mode php-mode c-mode "PHP"))
-  (should (equal (voxmacs-test--code #'php-mode "" "self dot") "$this->|")))
+  (should (equal (tome-test--code #'php-mode "" "self dot") "$this->|")))
 
-(ert-deftest voxmacs-code-refusals-name-one-word ()
+(ert-deftest tome-code-refusals-name-one-word ()
   (let (said)
     (cl-letf (((symbol-function 'message) (lambda (fmt &rest args) (push (apply #'format fmt args) said))))
-      (voxmacs-test--in "c" "" "import jason"))
-    (should (member "voxmacs: c has no library \"jason\"" said))))
+      (tome-test--in "c" "" "import jason"))
+    (should (member "incant: c has no library \"jason\"" said))))
 
-(ert-deftest voxmacs-code-names-default-to-snake-case-in-mixed-mode ()
-  (let ((voxmacs-code-languages (copy-alist voxmacs-code-languages))
-        (voxmacs-mixed-code-names t))
-    (voxmacs-define-language "zig" :function '("fn %s(" . ")"))
-    (should (equal (voxmacs-test--in "zig" "" "mixed mode" "get user name") "get_user_name|"))
-    (should (equal (voxmacs-test--in "zig" "" "funky get user") "fn get_user(|)"))))
+(ert-deftest tome-code-names-default-to-snake-case-in-mixed-mode ()
+  (let ((tome-code-languages (copy-alist tome-code-languages))
+        (tome-mixed-code-names t))
+    (tome-define-language "zig" :function '("fn %s(" . ")"))
+    (should (equal (tome-test--in "zig" "" "mixed mode" "get user name") "get_user_name|"))
+    (should (equal (tome-test--in "zig" "" "funky get user") "fn get_user(|)"))))
 
-(ert-deftest voxmacs-code-is-one-voice-command ()
-  (voxmacs-test-with-buffer "x" nil
+(ert-deftest tome-code-is-one-voice-command ()
+  (tome-test-with-buffer "x" nil
     (python-mode)
-    (voxmacs-test-from-timer "math plus" "scratch that")
+    (tome-test-from-timer "math plus" "scratch that")
     (should (equal (buffer-string) "x"))))
 
-(ert-deftest voxmacs-code-snippets-of-the-snippet-functions-come-first ()
-  (let ((voxmacs-snippet-functions
+(ert-deftest tome-code-snippets-of-the-snippet-functions-come-first ()
+  (let ((tome-snippet-functions
          (list :names (lambda () '("if")) :insert (lambda (name _) (insert "mine " name)))))
-    (should (equal (voxmacs-test--code #'python-mode "" "snip if") "mine if|"))))
+    (should (equal (tome-test--code #'python-mode "" "snip if") "mine if|"))))
 
-(ert-deftest voxmacs-code-languages-and-words-can-be-added ()
-  (let ((voxmacs-code-languages (copy-alist voxmacs-code-languages)))
-    (voxmacs-define-language "c" :operators '(("spaceship" . " <=> ")))
-    (should (equal (voxmacs-test--in "cpp" "a" "math spaceship") "a <=> |"))
-    (should (equal (voxmacs-test--in "cpp" "p" "is none") "p == nullptr|")))
-  (let ((voxmacs-code-languages nil))
-    (voxmacs-define-language "ruby" :operators '(("spaceship" . " <=> ")) :function '("def %s(" . ")")
+(ert-deftest tome-code-languages-and-words-can-be-added ()
+  (let ((tome-code-languages (copy-alist tome-code-languages)))
+    (tome-define-language "c" :operators '(("spaceship" . " <=> ")))
+    (should (equal (tome-test--in "cpp" "a" "math spaceship") "a <=> |"))
+    (should (equal (tome-test--in "cpp" "p" "is none") "p == nullptr|")))
+  (let ((tome-code-languages nil))
+    (tome-define-language "ruby" :operators '(("spaceship" . " <=> ")) :function '("def %s(" . ")")
                              :naming "snake")
-    (should (equal (voxmacs-test--code #'ruby-mode "a" "math spaceship") "a <=> |"))
-    (should (equal (voxmacs-test--code #'ruby-mode "" "funky to string") "def to_string(|)"))
-    (should (equal (voxmacs-test--code #'ruby-mode "a" "math plus") "a|"))))
+    (should (equal (tome-test--code #'ruby-mode "a" "math spaceship") "a <=> |"))
+    (should (equal (tome-test--code #'ruby-mode "" "funky to string") "def to_string(|)"))
+    (should (equal (tome-test--code #'ruby-mode "a" "math plus") "a|"))))
 
-(ert-deftest voxmacs-code-formatters-and-words-can-be-added ()
-  (let ((voxmacs-dictate--formatters voxmacs-dictate--formatters)
-        (voxmacs-code-languages (copy-alist voxmacs-code-languages)))
-    (voxmacs-define-formatter "shout" (lambda (words) (concat (upcase (string-join words " ")) "!")))
-    (should (equal (voxmacs-test--code #'text-mode "" "shout hello there") "HELLO THERE!|"))
-    (voxmacs-define-language "python" :naming "shout"
+(ert-deftest tome-code-formatters-and-words-can-be-added ()
+  (let ((tome-dictate--formatters tome-dictate--formatters)
+        (tome-code-languages (copy-alist tome-code-languages)))
+    (tome-define-formatter "shout" (lambda (words) (concat (upcase (string-join words " ")) "!")))
+    (should (equal (tome-test--code #'text-mode "" "shout hello there") "HELLO THERE!|"))
+    (tome-define-language "python" :naming "shout"
                              :operators '(("spaceship" . " <=> "))
                              :snippets '(("show" . "print(${1:x})")))
-    (should (equal (voxmacs-test--code #'python-mode "" "funky go") "def GO!(|):"))
-    (should (equal (voxmacs-test--code #'python-mode "a" "math spaceship") "a <=> |"))
-    (should (equal (voxmacs-test--code #'python-mode "" "put return") "return |"))
-    (let ((voxmacs-snippet-functions (list :names #'ignore)))
-      (should (equal (voxmacs-test--code #'python-mode "a" "show wrap line") "print(|)a")))))
+    (should (equal (tome-test--code #'python-mode "" "funky go") "def GO!(|):"))
+    (should (equal (tome-test--code #'python-mode "a" "math spaceship") "a <=> |"))
+    (should (equal (tome-test--code #'python-mode "" "put return") "return |"))
+    (let ((tome-snippet-functions (list :names #'ignore)))
+      (should (equal (tome-test--code #'python-mode "a" "show wrap line") "print(|)a")))))
 
-(provide 'voxmacs-code-test)
+(provide 'tome-code-test)

@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"voxmacs/helper/base"
-	"voxmacs/helper/grammar"
-	"voxmacs/helper/testset"
+	"github.com/Chris-Peralta/incant/base"
+	"github.com/Chris-Peralta/incant/grammar"
+	"github.com/Chris-Peralta/incant/testset"
 )
 
 const endersRounds = 5

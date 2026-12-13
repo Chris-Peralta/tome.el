@@ -2,81 +2,83 @@
 
 ;; SPDX-License-Identifier: AGPL-3.0-or-later
 ;; Version: 0.0.3
-;; Package-Requires: ((emacs "30.1") (voxmacs "0.0.3") (hatty "2.2.0") (cursorfree "1.1.0") (multiple-cursors "1.4.0") (phony "4.2.0"))
+;; Package-Requires: ((emacs "30.1") (incant "0.0.3") (hatty "2.2.0") (cursorfree "1.1.0") (multiple-cursors "1.4.0") (phony "4.2.0"))
 ;; URL: https://github.com/voxmacs/voxmacs
 
 ;;; Commentary:
 
-;; Tome is voxmacs's command set: speak commands such as "chuck blue
+;; Tome is a command set for incant.el: speak commands such as "chuck blue
 ;; air" to edit tokens marked with hatty hats.  It turns its own parts
-;; on and off with `voxmacs-mode'.  See README.md.
+;; on and off with `incant-mode'.  See README.md.
 
 ;;; Code:
 
-;; Installing Tome makes it what voxmacs hears.
-;;;###autoload (with-eval-after-load 'voxmacs-mode (require 'tome))
-;;;###autoload (autoload 'voxmacs-tutorial "tome" nil t)
-;;;###autoload (autoload 'voxmacs-tutorial-code "tome" nil t)
+;; Installing Tome makes it what incant.el hears.
+;;;###autoload (with-eval-after-load 'incant-mode (require 'tome))
+;;;###autoload (autoload 'tome-tutorial "tome" nil t)
+;;;###autoload (autoload 'tome-tutorial-code "tome" nil t)
 
-(require 'voxmacs-mode)
-(require 'voxmacs-vocabulary)
-(require 'voxmacs-hats)
-(require 'voxmacs-act)
-(require 'voxmacs-slots)
-(require 'voxmacs-edits)
-(require 'voxmacs-controls)
-(require 'voxmacs-git)
-(require 'voxmacs-debug)
-(require 'voxmacs-snippets)
-(require 'voxmacs-commands)
-(require 'voxmacs-help)
-(require 'voxmacs-tutorial)
+(require 'incant-mode)
+(require 'tome-vocabulary)
+(require 'tome-hats)
+(require 'tome-act)
+(require 'tome-slots)
+(require 'tome-edits)
+(require 'tome-controls)
+(require 'tome-git)
+(require 'tome-debug)
+(require 'tome-snippets)
+(require 'tome-commands)
+(require 'tome-help)
+(require 'tome-tutorial)
 
-(defun voxmacs--saying-table ()
+(defgroup tome nil "Tome, a command set for incant.el." :group 'incant)
+
+(defun tome--saying-table ()
   "A completion table of what can be said for every action and command,
 annotated with the first sentence of its documentation."
   (let ((commands (make-hash-table :test #'equal)))
     (pcase-dolist (`(,_ ,sayings ,command)
-                   (append (voxmacs-help-entries 'voxmacs--actions) (voxmacs-help-entries 'voxmacs--commands)))
+                   (append (tome-help-entries 'incant--actions) (tome-help-entries 'incant--commands)))
       (dolist (saying sayings)
         (puthash saying command commands)))
     (lambda (string predicate action)
       (if (eq action 'metadata)
-          `(metadata (category . voxmacs-saying)
+          `(metadata (category . tome-saying)
                      (annotation-function
                       . ,(lambda (saying)
                            (when-let* ((command (gethash saying commands)))
-                             (concat "  " (voxmacs-help-summary command))))))
+                             (concat "  " (tome-help-summary command))))))
         (complete-with-action action commands string predicate)))))
 
-(setq voxmacs-run-command-table #'voxmacs--saying-table)
+(setq incant-run-command-table #'tome--saying-table)
 
-(defun voxmacs--tome-mode ()
-  "Turn Tome's parts on or off as `voxmacs-mode' is: hats everywhere,
+(defun tome--tome-mode ()
+  "Turn Tome's parts on or off as `incant-mode' is: hats everywhere,
 help, keyboard macros said by name and Emacs's commands said by name."
-  (if voxmacs-mode
+  (if incant-mode
       (progn
-        (add-hook 'help-fns-describe-function-functions #'voxmacs-help-describe-function)
-        (voxmacs-hats-enable)
-        (voxmacs-load-macros)
-        (when voxmacs-commands--table (voxmacs-commands-refresh))
-        (add-hook 'after-load-functions #'voxmacs-commands--after-load)
+        (add-hook 'help-fns-describe-function-functions #'tome-help-describe-function)
+        (tome-hats-enable)
+        (tome-load-macros)
+        (when tome-commands--table (tome-commands-refresh))
+        (add-hook 'after-load-functions #'tome-commands--after-load)
         ;; Before the helper stops.
-        (add-hook 'kill-emacs-hook #'voxmacs-hats-clear-screen -50)
-        (add-hook 'post-command-hook #'voxmacs-help-suggest))
-    (remove-hook 'help-fns-describe-function-functions #'voxmacs-help-describe-function)
-    (voxmacs-hats-disable)
-    (remove-hook 'after-load-functions #'voxmacs-commands--after-load)
-    (remove-hook 'kill-emacs-hook #'voxmacs-hats-clear-screen)
-    (remove-hook 'post-command-hook #'voxmacs-help-suggest)))
+        (add-hook 'kill-emacs-hook #'tome-hats-clear-screen -50)
+        (add-hook 'post-command-hook #'tome-help-suggest))
+    (remove-hook 'help-fns-describe-function-functions #'tome-help-describe-function)
+    (tome-hats-disable)
+    (remove-hook 'after-load-functions #'tome-commands--after-load)
+    (remove-hook 'kill-emacs-hook #'tome-hats-clear-screen)
+    (remove-hook 'post-command-hook #'tome-help-suggest)))
 
-(add-hook 'voxmacs-mode-hook #'voxmacs--tome-mode)
+(add-hook 'incant-mode-hook #'tome--tome-mode)
 
 ;; Loaded after the mode turned on.
-(when voxmacs-mode
-  (voxmacs--tome-mode)
-  (voxmacs-provide-stdlib))
-(when voxmacs-loop--events-mode (voxmacs-compat-run-once (voxmacs-loop-commands) t))
+(when incant-mode
+  (tome--tome-mode)
+  (incant-provide-stdlib))
+(when incant-loop--events-mode (tome-compat-run-once (incant-loop-commands) t))
 
 (provide 'tome)
 ;;; tome.el ends here

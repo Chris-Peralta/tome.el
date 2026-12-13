@@ -1,4 +1,4 @@
-# Voxmacs scope practice.  A private copy: change it freely.
+# Tome scope practice.  A private copy: change it freely.
 # Read the hats again before each command; they move when code changes.
 
 

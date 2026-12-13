@@ -23,7 +23,7 @@ KINDS = {"Actions": "Action", "Commands": "Command"}
 
 MODEL = genanki.Model(
     MODEL_ID,
-    "voxmacs",
+    "Tome",
     fields=[{"name": "Prompt"}, {"name": "Say"}, {"name": "Kind"}],
     templates=[{
         "name": "Recall",
@@ -44,17 +44,17 @@ ELISP = f"""
 (progn
   (require 'json)
   (princ (json-encode
-          (list (cons "symbols" voxmacs-symbols)
-                (cons "typed" voxmacs-typed)
+          (list (cons "symbols" tome-symbols)
+                (cons "typed" tome-typed)
                 (cons "formatters"
-                      (mapcar (lambda (f) (cons f (voxmacs-dictate-format f {json.dumps(EXAMPLE)})))
-                              (voxmacs-dictate-formatters)))))))
+                      (mapcar (lambda (f) (cons f (tome-dictate-format f {json.dumps(EXAMPLE)})))
+                              (tome-dictate-formatters)))))))
 """
 
 
 def elisp_tables():
     out = subprocess.run(
-        [os.path.join(ROOT, "tools", "emacs.sh"), "-l", "voxmacs-dictate", "--eval", ELISP],
+        [os.path.join(ROOT, "tools", "emacs.sh"), "-l", "tome-dictate", "--eval", ELISP],
         check=True, capture_output=True, text=True)
     return json.loads(out.stdout)
 
@@ -103,8 +103,8 @@ def notes():
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "docs", "voxmacs.apkg")
-    deck = genanki.Deck(DECK_ID, "voxmacs")
+    path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "docs", "tome.apkg")
+    deck = genanki.Deck(DECK_ID, "Tome")
     for kind, prompt, say, key in notes():
         deck.add_note(genanki.Note(
             model=MODEL, fields=[prompt, say, kind],

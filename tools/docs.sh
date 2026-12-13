@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tools/deps.sh
-tools/emacs.sh -l test/voxmacs-docs-test.el -f voxmacs-test-docs-write
+tools/emacs.sh -l test/tome-docs-test.el -f tome-test-docs-write

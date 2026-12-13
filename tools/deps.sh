@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Fetches Tome's Elisp dependencies at pinned commits into .deps/ for
-# tests, and voxmacs's into its own.
+# tests, and Tome's into its own.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-../voxmacs/tools/deps.sh
+../incant.el/tools/deps.sh
 pin() {
   local name=$1 url=$2 rev=$3 dir=.deps/$1
   if [ ! -d "$dir/.git" ]; then git clone -q "$url" "$dir"; fi

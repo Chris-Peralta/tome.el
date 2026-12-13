@@ -7,7 +7,7 @@ but you can try using the standard
 [Talon alphabet](https://github.com/talonhub/community). The alphabet and
 any new commands have been chosen to limit mishearings and performance.
 
-| Letter | voxmacs | Talon |
+| Letter | Tome | Talon |
 |---|---|---|
 | b | bomb | bat |
 | e | elm | each |
@@ -28,7 +28,7 @@ any new commands have been chosen to limit mishearings and performance.
 
 ## Other words
 
-| voxmacs | Cursorless / Talon | |
+| Tome | Cursorless / Talon | |
 |---|---|---|
 | front | pre | "pre" was the action heard wrong most often |
 | pascal | hammer | |
@@ -66,7 +66,7 @@ any new commands have been chosen to limit mishearings and performance.
 
 ## Behavior
 
-| | Cursorless / Talon | voxmacs |
+| | Cursorless / Talon | Tome |
 |---|---|---|
 | dictation mode | the speech model types | needs the optional dictation model |
 | punctuation in dictation | many names ("asterisk", "hash sign", "L paren"...) | comma, period, full stop, question mark, exclamation mark or point, colon, semicolon, new line, new paragraph |
@@ -79,7 +79,7 @@ any new commands have been chosen to limit mishearings and performance.
 | repeat | a bare ordinal repeats ("third" runs it twice more) | ordinals are only Cursorless's scopes |
 | several commands in one utterance | any commands, one after the other; "over" ends dictated text so another command can follow | "then" before and after any that can be a single word (a key, letter, symbol, "twice", "again"...); "over" ends dictated text only when a command that can't be one word follows, so a final "over" is typed, and never ends prose in dictation or mixed mode |
 | trot, proud, leap | take one word | take any words |
-| abbreviations | a long list | a short one; add yours in `voxmacs-abbreviations` |
+| abbreviations | a long list | a short one; add yours in `tome-abbreviations` |
 | macros | also macro copy and macro list; voice commands only | record, stop, play and save as; Emacs keyboard macros, so they mix keys and voice and C-x e plays them |
 | not added | the formatters "list" and "word", "pad" and "percentages" pairs, "spike", "follow split", "inspect", "visualize"; Talon's "step line", since "step in" and "step over" already step by line; Talon's "funk cell <n>", "block comment <text>", "block comment line", "open block comment", Go's "if not err", Rust's traits, CSS's units and Markdown's "list one" | |
 | code insertion | Talon's tables for about thirty languages | Python, Emacs Lisp, JavaScript, TypeScript, Go, Rust, C, C++, Java, Ruby, Lua, C#, CSS, HTML, Markdown, Kotlin, PHP, Scala, Elixir, R and SQL, with shorter lists of functions, methods, libraries and exceptions |
@@ -88,22 +88,22 @@ any new commands have been chosen to limit mishearings and performance.
 | modifier chains | any length | up to three modifiers |
 | outside the editor | apps, mouse, media keys | nothing outside Emacs |
 | code cell | a notebook cell | the code from one "# %%" line to the next |
-| hat shapes and colors | turned on and off in Cursorless's settings, named in hat_color.csv and hat_shape.csv | `voxmacs-hat-colors` turns default colors off, `voxmacs-hat-shapes` and `voxmacs-hat-extra-colors` turn shapes, navy, apricot and user colors three and four on; `voxmacs-hat-color-names` and `voxmacs-hat-shape-names` name them |
-| no hats | hats are always drawn | `voxmacs-hats` off draws none, and the hat words stop being commands |
+| hat shapes and colors | turned on and off in Cursorless's settings, named in hat_color.csv and hat_shape.csv | `tome-hat-colors` turns default colors off, `tome-hat-shapes` and `tome-hat-extra-colors` turn shapes, navy, apricot and user colors three and four on; `tome-hat-color-names` and `tome-hat-shape-names` name them |
+| no hats | hats are always drawn | `tome-hats` off draws none, and the hat words stop being commands |
 | your own commands | (Talon) `.talon` files, said anywhere in a chain | `phony-defun` rules of words, dictionaries, alternatives, optional words and final free words; said alone or anywhere in a chain |
 
 ## Actions and commands
 
 <!-- Generated from the definitions by tools/docs.sh. -->
-| | Cursorless / Talon | voxmacs |
+| | Cursorless / Talon | Tome |
 |---|---|---|
 | indent, dedent | the editor's indent size | `standard-indent` columns (four unless your mode sets it) |
 | drag up, drag down | (Talon) move the line at the cursor | also take a target: "drag up air past bomb" |
 | funk wrap | (Talon) wraps the selection | wraps a target |
 | anno wrap | (Talon) wraps the selection | wraps a target |
-| snip | inserts the editor's snippet | a snippet of `voxmacs-snippet-functions', yasnippet's by default |
+| snip | inserts the editor's snippet | a snippet of `tome-snippet-functions', yasnippet's by default |
 | increment, decrement | a number target | every whole number in the target |
-| phones | the next homophone of a word, from a long list, or a picker | every word of the target that has one changes, from a short list in `voxmacs-homophones' |
+| phones | the next homophone of a word, from a long list, or a picker | every word of the target that has one changes, from a short list in `tome-homophones' |
 | arrange, shuffle, reverse | reorder several targets | also reorder the lines of a single target: "arrange air past bomb" |
 | collapse, unfold | the editor's code folding | hide the target's lines after its first, wherever it is; "unfold" shows the folds on the target's lines |
 | highlight |  | stays until the next "highlight"; highlighting the same targets again clears it |
@@ -128,9 +128,9 @@ any new commands have been chosen to limit mishearings and performance.
 | recent list | in a window | in the echo area, the last ten |
 | copy to vocab | teaches the recognizer the word | types the word when you say it, as a replacement, since the dictation model can't learn words |
 | split grow, split shrink, split widen, split narrow | (Talon) | five lines or columns, or as many as you say |
-| command history | (Talon) a list on screen | the *voxmacs heard* buffer, with how each command went |
-| help voxmacs | help cursorless, a cheat sheet in the browser | a help buffer of every action and command; "help alphabet", "help symbols", "help formatters", "help scopes", "help keys", "help pairs", "help operators", "help reserved" and "help snip" list those words, code words as typed in the language at point; M-x voxmacs-help-functions lists the common functions, methods and libraries |
-| debug start | (Talon) the editor's debugger | edebug on the function at point in Emacs Lisp, gdb elsewhere; remap voxmacs-debug-start for dape |
+| command history | (Talon) a list on screen | the *incant heard* buffer, with how each command went |
+| help voxmacs | help cursorless, a cheat sheet in the browser | a help buffer of every action and command; "help alphabet", "help symbols", "help formatters", "help scopes", "help keys", "help pairs", "help operators", "help reserved" and "help snip" list those words, code words as typed in the language at point; M-x tome-help-functions lists the common functions, methods and libraries |
+| debug start | (Talon) the editor's debugger | edebug on the function at point in Emacs Lisp, gdb elsewhere; remap tome-debug-start for dape |
 | scroll up, scroll down | (Talon) scroll by the mouse wheel | half a window, or as many lines as you say; "page up" and "page down" are keys |
 | tutorial <number>, tutorial list | starts one of several tutorials, or lists them | goes to a step of the one tutorial, or lists the steps |
 | describe function, describe variable, describe symbol, customize face, manual | (Talon) types the name at the prompt | show it at once when the name is exact |
@@ -138,13 +138,13 @@ any new commands have been chosen to limit mishearings and performance.
 | replace | (Talon) replace this | query-replace from the dictated text, asking for the replacement |
 <!-- End of generated rows. -->
 
-## Only in voxmacs
+## Only in Tome
 
 | Say | Does |
 |---|---|
 | run save buffer | `M-x save-buffer` |
 | merge keep upper | `smerge-keep-upper` while `smerge-mode` is on; "outline" and "xref" say the commands of `outline-minor-mode` and xref buffers the same way |
-| C-x z | says the last voice command again; `M-x voxmacs-say-chuck` chucks the selection |
+| C-x z | says the last voice command again; `M-x tome-say-chuck` chucks the selection |
 | C-u, then a command | gives the Emacs command a custom action or command calls its prefix argument |
 | prefix three | C-u 3 for the next command, typed or spoken; "prefix" alone is C-u |
 | again | repeats the last command, typed or spoken |
@@ -170,32 +170,32 @@ any new commands have been chosen to limit mishearings and performance.
 from every interactive command Emacs has loaded, so nothing is listed by
 hand. Names with digits or punctuation can't be said. For parts that are
 said differently from how they're spelled, set
-`voxmacs-command-spellings`; by default "goto" is said "go to", so
+`tome-command-spellings`; by default "goto" is said "go to", so
 `goto-line` is "run go to line".
 
-Words are renamed with `voxmacs-spoken-forms`, not Cursorless's spoken
+Words are renamed with `incant-spoken-forms`, not Cursorless's spoken
 form files. It renames entries of the word lists (letters, actions,
 commands, scopes...), not joining words such as "at". Renaming "split"
 renames it in "split right" and the other split commands too. Custom actions
-are `voxmacs-custom-actions`, not actions_custom.csv, and custom
-commands `voxmacs-custom-commands`, not .talon files; both call Emacs
+are `tome-custom-actions`, not actions_custom.csv, and custom
+commands `tome-custom-commands`, not .talon files; both call Emacs
 commands. Commands that run Lisp are `phony-defun`s, not .talon files:
-one on targets takes `voxmacs-target` for `<user.cursorless_target>`
-and `voxmacs-destination` for `<user.cursorless_destination>`, and
-calls `voxmacs-command`, `voxmacs-get-text`, `voxmacs-insert` and the
-others for Cursorless's actions of those names. `voxmacs-define-commands` takes `:when` with a mode, for
-commands heard only while it is on, `voxmacs-define-actions` does the
-same for actions, and `voxmacs-define-family` makes a mode's keymap, or
+one on targets takes `tome-target` for `<user.cursorless_target>`
+and `tome-destination` for `<user.cursorless_destination>`, and
+calls `tome-command`, `tome-get-text`, `tome-insert` and the
+others for Cursorless's actions of those names. `incant-define-commands` takes `:when` with a mode, for
+commands heard only while it is on, `tome-define-actions` does the
+same for actions, and `incant-define-family` makes a mode's keymap, or
 a list of its commands, into commands, as "merge" does for smerge. A
 `[remap ...]` binding points "git stage", "step in" and the other
 version control and debugger words at another package's commands.
-Regex scopes are `voxmacs-custom-scopes`, not regex_scope_types.csv,
-and match within a line. A scope from `voxmacs-define-scope` or a mark
-from `voxmacs-define-mark` is said by its name.
+Regex scopes are `tome-custom-scopes`, not regex_scope_types.csv,
+and match within a line. A scope from `tome-define-scope` or a mark
+from `tome-define-mark` is said by its name.
 [example-config.el](example-config.el) shows them beside the hat
 settings.
 
 Code scopes come from one table of tree-sitter node types for every
 language, and from the language's own `treesit-thing-settings` (defun,
 comment, string), not from per-language query files. A language's nodes
-for a scope are added with `voxmacs-scopes-node-types`.
+for a scope are added with `tome-scopes-node-types`.

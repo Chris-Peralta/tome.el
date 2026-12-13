@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tools/deps.sh
-# Typed words are parsed by the Incant voxmacs is checked against.
-INCANT_PROGRAM=$(../voxmacs/tools/incant-bin.sh)
+# Typed words are parsed by the Incant Tome is checked against.
+INCANT_PROGRAM=$(../incant.el/tools/incant-bin.sh)
 export INCANT_PROGRAM
 # The parser reads no Incant config of the user's.
 INCANT_CONFIG_DIR=$(mktemp -d)

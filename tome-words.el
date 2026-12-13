@@ -1,4 +1,4 @@
-;;; voxmacs-words.el --- What Tome's words stand for -*- lexical-binding: t -*-
+;;; tome-words.el --- What Tome's words stand for -*- lexical-binding: t -*-
 
 ;; SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -10,13 +10,13 @@
 
 ;;; Code:
 
-(require 'voxmacs-grammar)
-(require 'voxmacs-vocabulary)
+(require 'incant-grammar)
+(require 'tome-vocabulary)
 
-;; The words of these tables are their slots' words (`voxmacs-define-slot'),
+;; The words of these tables are their slots' words (`incant-define-slot'),
 ;; with a snapshot in the vocabulary file for measuring.
 
-(defcustom voxmacs-symbols
+(defcustom tome-symbols
   '(("dot" . ".") ("comma" . ",") ("semi" . ";") ("colon" . ":") ("question" . "?") ("bang" . "!")
     ("star" . "*") ("pound" . "#") ("percent" . "%") ("at sign" . "@") ("amper" . "&")
     ("minus" . "-") ("equals" . "=") ("plus" . "+") ("tilde" . "~") ("underscore" . "_")
@@ -26,9 +26,9 @@
     ("double quote" . "\"") ("grave" . "`") ("dollar" . "$"))
   "Symbol words and the characters they type and name hats by."
   :type '(alist :key-type string :value-type string)
-  :group 'voxmacs)
+  :group 'tome)
 
-(defcustom voxmacs-typed
+(defcustom tome-typed
   '(("new line" . "\n") ("double dash" . "--") ("triple quote" . "'''") ("triple grave" . "```")
     ("dot dot" . "..") ("ellipsis" . "...") ("comma and" . ", ") ("arrow" . "->")
     ("dub arrow" . "=>")
@@ -40,9 +40,9 @@
     ("dot log" . ".log") ("dot s v g" . ".svg") ("dot tar" . ".tar"))
   "Words said alone that type text, and Talon's file extensions."
   :type '(alist :key-type string :value-type string)
-  :group 'voxmacs)
+  :group 'tome)
 
-(defcustom voxmacs-language-names
+(defcustom tome-language-names
   '(("python" . "python") ("java script" . "js") ("type script" . "typescript") ("rust" . "rust")
     ("go lang" . "go") ("c plus plus" . "cpp") ("c sharp" . "csharp") ("c lang" . "c")
     ("java" . "java") ("ruby" . "ruby") ("lua" . "lua") ("bash" . "sh") ("c s s" . "css")
@@ -52,9 +52,9 @@
   "Language words, for \"force\" and code blocks, and the language names
 Org source blocks use for them."
   :type '(alist :key-type string :value-type string)
-  :group 'voxmacs)
+  :group 'tome)
 
-(defconst voxmacs-words-plurals
+(defconst tome-words-plurals
   '(("full lines" . "full line") ("lines" . "line") ("short blocks" . "short block")
     ("blocks" . "block") ("code cells" . "code cell") ("chars" . "char")
     ("sub sub sections" . "sub sub section") ("sub sections" . "sub section")
@@ -78,24 +78,24 @@ Org source blocks use for them."
     ("attributes" . "attribute"))
   "Plural scope words and the scopes they name.")
 
-(defun voxmacs-words-letter-char (word)
+(defun tome-words-letter-char (word)
   "Return the character that grapheme WORD (a letter, digit or symbol
 word) names, or nil for \"special\"."
-  (if-let* ((s (or (alist-get (intern word) (voxmacs-grammar--get 'letters))
-                   (cdr (assoc word voxmacs-symbols)))))
+  (if-let* ((s (or (alist-get (intern word) (incant-grammar--get 'letters))
+                   (cdr (assoc word tome-symbols)))))
       (string-to-char s)
-    (when-let* ((n (alist-get (intern word) (voxmacs-grammar--get 'numbers))))
+    (when-let* ((n (alist-get (intern word) (incant-grammar--get 'numbers))))
       (when (< n 10) (+ ?0 n)))))
 
-(defun voxmacs-words-graphemes ()
+(defun tome-words-graphemes ()
   "Characters that have a grapheme word."
-  (delq nil (mapcar #'voxmacs-words-letter-char
-                    (append (voxmacs-grammar--get 'slots 'letter) (mapcar #'car voxmacs-symbols)
-                            (voxmacs-grammar--get 'slots 'zero) (voxmacs-grammar--get 'slots 'unit)))))
+  (delq nil (mapcar #'tome-words-letter-char
+                    (append (incant-grammar--get 'slots 'letter) (mapcar #'car tome-symbols)
+                            (incant-grammar--get 'slots 'zero) (incant-grammar--get 'slots 'unit)))))
 
-(defun voxmacs-words-language (spoken)
+(defun tome-words-language (spoken)
   "The language name, as Org source blocks use, that SPOKEN names."
-  (cdr (assoc spoken voxmacs-language-names)))
+  (cdr (assoc spoken tome-language-names)))
 
-(provide 'voxmacs-words)
-;;; voxmacs-words.el ends here
+(provide 'tome-words)
+;;; tome-words.el ends here

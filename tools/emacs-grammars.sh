@@ -8,6 +8,6 @@ tools/deps.sh
 out=$(realpath -m "$1")
 tools/emacs.sh -l tome \
   --eval "(with-temp-file \"$out\"
-            (insert (let ((voxmacs-grammar--runtime-slots nil)) (json-serialize
-                     (mapcar (lambda (v) (cons v (voxmacs-grammar-protocol-vocabulary v)))
+            (insert (let ((incant-grammar--runtime-slots nil)) (json-serialize
+                     (mapcar (lambda (v) (cons v (incant-grammar-protocol-vocabulary v)))
                              '(awake code dictation mixed mixed-code))))))"

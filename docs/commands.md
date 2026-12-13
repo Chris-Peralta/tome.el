@@ -1,12 +1,12 @@
 # Actions and commands
 
-Generated from the definitions by tools/docs.sh; `M-x voxmacs-help`
+Generated from the definitions by tools/docs.sh; `M-x tome-help`
 lists the same with your spoken forms and custom rows. Words in
 `<angle brackets>` name a list or a rule, such as `<target>` for a hat
 or "this" and `<small>` for a number; [brackets] are optional. The
 last target can also be "seek" or "seek back" and its text: "take
 seek total" selects the next "total" after the cursor. Each is also an
-Emacs command, `voxmacs-say-` and its words with hyphens: M-x runs an
+Emacs command, `tome-say-` and its words with hyphens: M-x runs an
 action on the selection or the cursor.
 
 ## Actions
@@ -66,23 +66,23 @@ action on the selection or the cursor.
 | `highlight <target>` | Highlight the targets until the next "highlight"; highlighting the same targets again clears them. |
 | `scout <target>` | Search the buffer for the target's text from the cursor, with isearch. |
 | `scout all <target>` | Search the project for the target's text. |
-| `follow <target>` | Call `voxmacs-follow` at the targets. |
+| `follow <target>` | Call `tome-follow` at the targets. |
 | `define <target>` | Call `xref-find-definitions` at the targets. |
 | `reference <target>` | Call `xref-find-references` at the targets. |
-| `hover <target>` | Call `voxmacs-hover` at the targets. |
+| `hover <target>` | Call `tome-hover` at the targets. |
 | `type deaf <target>` | Call `eglot-find-typeDefinition` at the targets. |
 | `relabel <target>` | Call `eglot-rename` at the targets. |
 | `quick fix <target>` | Call `eglot-code-action-quickfix` at the targets. |
 | `extract <target>` | Call `eglot-code-action-extract` at the targets. |
 | `narrow <target>` | Call `narrow-to-region` at the targets. |
-| `tidy <target>` | Call `voxmacs-tidy-region` at the targets. |
-| `fuse <target>` | Call `voxmacs-fuse-region` at the targets. |
-| `break point <target>` | Call `voxmacs-break-point` at the targets. |
-| `clear break point <target>` | Call `voxmacs-clear-break-point` at the targets. |
-| `git stage` | Call `voxmacs-git-stage` at the targets. |
-| `git no stage` | Call `voxmacs-git-unstage` at the targets. |
-| `git restore` | Call `voxmacs-git-revert` at the targets. |
-| `git accept` | Call `voxmacs-git-accept` at the targets. |
+| `tidy <target>` | Call `tome-tidy-region` at the targets. |
+| `fuse <target>` | Call `tome-fuse-region` at the targets. |
+| `break point <target>` | Call `tome-break-point` at the targets. |
+| `clear break point <target>` | Call `tome-clear-break-point` at the targets. |
+| `git stage` | Call `tome-git-stage` at the targets. |
+| `git no stage` | Call `tome-git-unstage` at the targets. |
+| `git restore` | Call `tome-git-revert` at the targets. |
+| `git accept` | Call `tome-git-accept` at the targets. |
 
 ## Commands
 
@@ -159,26 +159,26 @@ action on the selection or the cursor.
 | `recent copy <small>` | Copy a recent phrase to the kill ring: count 1 is the newest. |
 | `copy to vocabulary`, `copy to vocabulary as <text>` | Teach dictation the selected word, said as text or as it reads. |
 | `copy to replacements as <text>` | Type the selection whenever text is dictated. |
-| `split right` | Call `voxmacs-split-right`. |
-| `split down` | Call `voxmacs-split-down`. |
+| `split right` | Call `tome-split-right`. |
+| `split down` | Call `tome-split-down`. |
 | `split next` | Call `other-window`. |
-| `split last` | Call `voxmacs-split-last`. |
+| `split last` | Call `tome-split-last`. |
 | `split solo` | Call `delete-other-windows`. |
 | `split max` | Call `maximize-window`. |
 | `split rebalance` | Call `balance-windows`. |
 | `split clear` | Call `delete-window`. |
 | `split flip` | Call `window-swap-states`. |
-| `split grow [<small>]` | Call `voxmacs-split-grow`. |
-| `split shrink [<small>]` | Call `voxmacs-split-shrink`. |
-| `split widen [<small>]` | Call `voxmacs-split-widen`. |
-| `split narrow [<small>]` | Call `voxmacs-split-narrow`. |
+| `split grow [<small>]` | Call `tome-split-grow`. |
+| `split shrink [<small>]` | Call `tome-split-shrink`. |
+| `split widen [<small>]` | Call `tome-split-widen`. |
+| `split narrow [<small>]` | Call `tome-split-narrow`. |
 | `tab next` | Call `tab-next`. |
 | `tab previous` | Call `tab-previous`. |
 | `tab close` | Call `tab-close`. |
 | `tab open` | Call `tab-new`. |
 | `tab restore` | Call `tab-undo`. |
 | `tab duplicate` | Call `tab-duplicate`. |
-| `go tab final` | Call `voxmacs-tab-final`. |
+| `go tab final` | Call `tome-tab-final`. |
 | `mark` | Call `set-mark-command`. |
 | `go back` | Call `pop-to-mark-command`. |
 | `global go back` | Call `pop-global-mark`. |
@@ -200,23 +200,23 @@ action on the selection or the cursor.
 | `transpose line [<small>]` | Call `transpose-lines`. |
 | `transpose term [<small>]` | Call `transpose-sexps`. |
 | `transpose sentence [<small>]` | Call `transpose-sentences`. |
-| `find next` | Call `voxmacs-search-next`. |
-| `find last` | Call `voxmacs-search-last`. |
+| `find next` | Call `tome-search-next`. |
+| `find last` | Call `tome-search-last`. |
 | `widen buffer` | Call `widen`. |
-| `tutorial resume` | Call `voxmacs-tutorial-resume`. |
-| `tutorial list` | Call `voxmacs-tutorial-list`. |
-| `command history` | Call `voxmacs-heard`. |
-| `help voxmacs` | Call `voxmacs-help`. |
-| `help alphabet` | Call `voxmacs-help-alphabet`. |
-| `help symbols` | Call `voxmacs-help-symbols`. |
-| `help formatters` | Call `voxmacs-help-formatters`. |
-| `help scopes` | Call `voxmacs-help-scopes`. |
-| `help keys` | Call `voxmacs-help-keys`. |
-| `help pairs` | Call `voxmacs-help-pairs`. |
-| `help operators` | Call `voxmacs-help-operators`. |
-| `help reserved` | Call `voxmacs-help-keywords`. |
-| `help snip` | Call `voxmacs-help-snippets`. |
-| `debug start` | Call `voxmacs-debug-start`. |
+| `tutorial resume` | Call `tome-tutorial-resume`. |
+| `tutorial list` | Call `tome-tutorial-list`. |
+| `command history` | Call `incant-heard`. |
+| `help voxmacs` | Call `tome-help`. |
+| `help alphabet` | Call `tome-help-alphabet`. |
+| `help symbols` | Call `tome-help-symbols`. |
+| `help formatters` | Call `tome-help-formatters`. |
+| `help scopes` | Call `tome-help-scopes`. |
+| `help keys` | Call `tome-help-keys`. |
+| `help pairs` | Call `tome-help-pairs`. |
+| `help operators` | Call `tome-help-operators`. |
+| `help reserved` | Call `tome-help-keywords`. |
+| `help snip` | Call `tome-help-snippets`. |
+| `debug start` | Call `tome-debug-start`. |
 | `scroll up [<small>]` | Scroll the window back count lines, or half a window. |
 | `scroll down [<small>]` | Scroll the window forward count lines, or half a window. |
 | `prefix [<small>]` | Give the next command count as its prefix argument, or C-u without one. |
@@ -229,9 +229,9 @@ action on the selection or the cursor.
 | `customize face <text>` | Call `customize-face`. |
 | `apropos <text>` | Call `apropos`. |
 | `manual <text>` | Call `info-display-manual`. |
-| `find <text>` | Call `voxmacs-search-forward`. |
-| `find back <text>` | Call `voxmacs-search-backward`. |
+| `find <text>` | Call `tome-search-forward`. |
+| `find back <text>` | Call `tome-search-backward`. |
 | `replace <text>` | Call `query-replace`. |
 | `switch buffer <text>` | Call `switch-to-buffer`. |
 | `occur <text>` | Call `occur`. |
-| `help search <text>` | Call `voxmacs-help-search`. |
+| `help search <text>` | Call `tome-help-search`. |

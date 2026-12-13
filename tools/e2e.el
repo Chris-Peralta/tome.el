@@ -1,8 +1,8 @@
 ;;; e2e.el --- Drive the real helper and Emacs through one session clip -*- lexical-binding: t -*-
 
-;; Environment: VOXMACS_SESSION (rendered session JSON), VOXMACS_INPUT
-;; (file or mic), VOXMACS_HELPER_ARGS (extra helper arguments), and for
-;; mic input VOXMACS_SINK (the null sink to play into).
+;; Environment: INCANT_SESSION (rendered session JSON), INCANT_INPUT
+;; (file or mic), INCANT_HELPER_ARGS (extra helper arguments), and for
+;; mic input INCANT_SINK (the null sink to play into).
 ;; Prints one JSON result line and exits 0 on success.
 
 (require 'tome)
@@ -19,10 +19,10 @@ an idle interactive Emacs would."
   (accept-process-output nil 0.05)
   (when unread-command-events (execute-kbd-macro [e2e-end])))
 
-(let* ((session-file (e2e--env "VOXMACS_SESSION"))
+(let* ((session-file (e2e--env "INCANT_SESSION"))
        (session (json-parse-string (with-temp-buffer (insert-file-contents session-file) (buffer-string))
                                    :object-type 'alist :array-type 'list))
-       (input (e2e--env "VOXMACS_INPUT"))
+       (input (e2e--env "INCANT_INPUT"))
        (audio (expand-file-name (alist-get 'audio session) (file-name-directory session-file)))
        (fixture (with-temp-buffer
                   (insert-file-contents (expand-file-name "../testdata/sessions/fixture.txt" (file-name-directory load-file-name)))
@@ -39,37 +39,37 @@ an idle interactive Emacs would."
   (insert fixture)
   (buffer-enable-undo)
   (goto-char (if (equal (alist-get 'point session) "start") (point-min) (point-max)))
-  (setq voxmacs-hats-test-map
+  (setq tome-hats-test-map
         (mapcar (pcase-lambda (`(,color ,char (,line ,col))) (list color (string-to-char char) (cons line col)))
                 (alist-get 'hats session)))
   ;; A file and the test's own microphone are one run's, never a shared daemon's.
-  (setq voxmacs-helper-transport 'stdio)
-  (setq voxmacs-helper-args
-        (append (split-string (or (getenv "VOXMACS_HELPER_ARGS") ""))
+  (setq incant-transport 'stdio)
+  (setq incant-args
+        (append (split-string (or (getenv "INCANT_HELPER_ARGS") ""))
                 (when (equal input "file") (list "-input" audio "-realtime"))))
-  (add-hook 'voxmacs-state-change-functions
-            (lambda (s) (push (symbol-name (if (and (eq s 'awake) (not (eq voxmacs-speech-mode 'command)))
-                                               voxmacs-speech-mode
+  (add-hook 'incant-state-change-functions
+            (lambda (s) (push (symbol-name (if (and (eq s 'awake) (not (eq incant-speech-mode 'command)))
+                                               incant-speech-mode
                                              s))
                               states)))
-  (add-hook 'voxmacs-event-functions
+  (add-hook 'incant-event-functions
             (lambda (m) (when (equal (alist-get 'code (alist-get 'params m)) "input_finished") (setq finished t))))
   (let ((process-environment (if (equal input "mic")
-                                 (cons (concat "PULSE_SOURCE=" (e2e--env "VOXMACS_SINK") ".monitor") process-environment)
+                                 (cons (concat "PULSE_SOURCE=" (e2e--env "INCANT_SINK") ".monitor") process-environment)
                                process-environment)))
-    (voxmacs-on))
+    (incant-on))
   (with-timeout (60 (error "Helper did not start"))
-    (while (not (eq (voxmacs-status) 'awake)) (e2e--wait)))
+    (while (not (eq (incant-status) 'awake)) (e2e--wait)))
   (if (equal input "file")
       (with-timeout (120 (error "Clip did not finish"))
         (while (not finished) (e2e--wait)))
-    (let ((player (start-process "paplay" nil "paplay" (concat "--device=" (e2e--env "VOXMACS_SINK")) audio)))
+    (let ((player (start-process "paplay" nil "paplay" (concat "--device=" (e2e--env "INCANT_SINK")) audio)))
       (with-timeout (120 (error "Playback did not finish"))
         (while (process-live-p player) (e2e--wait)))))
   ;; Let trailing commands finish endpointing and flashing.
   (let ((until (+ (float-time) 2.5)))
     (while (< (float-time) until) (e2e--wait)))
-  (voxmacs-off)
+  (incant-off)
   (let* ((text (buffer-string))
          (states (nreverse states))
          (undo-ok (progn
@@ -84,5 +84,5 @@ an idle interactive Emacs would."
                              (text . ,text) (states . ,(vconcat states)) (undo_restores_fixture . ,(if undo-ok t :false)))))
     (terpri)
     (unless ok
-      (with-current-buffer "*voxmacs-log*" (message "%s" (buffer-string))))
+      (with-current-buffer "*incant-log*" (message "%s" (buffer-string))))
     (kill-emacs (if ok 0 1))))

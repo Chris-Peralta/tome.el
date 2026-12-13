@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"voxmacs/helper/base"
-	"voxmacs/helper/testset"
-	"voxmacs/helper/vocabulary"
+	"github.com/Chris-Peralta/incant/base"
+	"github.com/Chris-Peralta/incant/testset"
+	"github.com/Chris-Peralta/incant/vocabulary"
 )
 
 const modesPerPhrase = 3

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Tome against the Incant voxmacs is checked against: Incant accepts the
+# Tome against the Incant Tome is checked against: Incant accepts the
 # grammar Emacs sends, which is the one the vocabulary file gives the
 # measurement tools, and parses each conformance case to what it says.
 # Tome's script writers build against Incant's Go packages, and every
 # set has a writer or a sample.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-incant=$(../voxmacs/tools/incant-bin.sh)
+incant=$(../incant.el/tools/incant-bin.sh)
 sent=$(mktemp --suffix=.json)
 trap 'rm -f "$sent"' EXIT
 tools/emacs-grammars.sh "$sent"

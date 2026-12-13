@@ -1,20 +1,20 @@
-;;; voxmacs-code-languages.el --- The languages voxmacs writes code in -*- lexical-binding: t -*-
+;;; tome-code-languages.el --- The languages Tome writes code in -*- lexical-binding: t -*-
 
 ;; SPDX-License-Identifier: AGPL-3.0-or-later
 
 ;;; Commentary:
 
 ;; Python and Emacs Lisp, and the languages Talon's community set ships
-;; that Emacs has a mode for, as tables of `voxmacs-define-language'.
+;; that Emacs has a mode for, as tables of `tome-define-language'.
 ;; Their common functions, methods, libraries and macros follow Talon's
 ;; lists.
 ;; Data only: a new language is a new table.
 
 ;;; Code:
 
-(require 'voxmacs-code)
+(require 'tome-code)
 
-(voxmacs-define-language "python"
+(tome-define-language "python"
   :phrases '(("self dot" . "self.") ("block comment" . ("\"\"\"" . "\"\"\""))
              ("dock comment" . ("\"\"\"" . "\"\"\"")) ("dunder in it" . "__init__")
              ("from import" . ("from " . " import ")))
@@ -98,7 +98,7 @@
               ("match" . "match ${1:value}:\n    case ${2:pattern}:\n        $0")
               ("main" . "if __name__ == \"__main__\":\n    $0")))
 
-(voxmacs-define-language "elisp"
+(tome-define-language "elisp"
   :phrases '(("dock comment" . ("\"" . "\"")))
   :call '("(%s " . ")")
   :functions '(("apply" . "apply") ("concat" . "concat") ("format" . "format") ("fun call" . "funcall")
@@ -141,7 +141,7 @@
               ("cond" . "(cond\n (${1:condition} $0))")
               ("try" . "(condition-case ${1:err}\n    $0\n  (error $2))")))
 
-(voxmacs-define-language "c"
+(tome-define-language "c"
   :phrases '(("block comment" . ("/* " . " */")) ("dock comment" . ("/** " . " */")))
   :functions '(("ay to eye" . "atoi") ("clear alloc" . "calloc") ("exit" . "exit") ("file close" . "fclose")
                ("file open" . "fopen") ("free" . "free") ("get char" . "getchar") ("malloc" . "malloc")
@@ -179,13 +179,13 @@
            ("size" . "size_t") ("unsigned" . "unsigned"))
   :function '("void %s(" . ")")
   :naming "snake"
-  :snippets (voxmacs-code--blocks "    "
+  :snippets (tome-code--blocks "    "
                                   '("if" . "if (${1:condition})") '("else" . "else")
                                   '("else when" . "else if (${1:condition})")
                                   '("for" . "for ($1; $2; $3)") '("while" . "while (${1:condition})")
                                   '("switch" . "switch (${1:value})")))
 
-(voxmacs-define-language "cpp"
+(tome-define-language "cpp"
   :phrases '(("self dot" . "this->"))
   :methods '(("at" . "at") ("back" . "back") ("begin" . "begin") ("clear" . "clear") ("contains" . "contains")
              ("count" . "count") ("in place back" . "emplace_back") ("empty" . "empty") ("end" . "end")
@@ -212,9 +212,9 @@
               ("using" . "using ") ("virtual" . "virtual "))
   :types '(("string" . "std::string") ("vector" . "std::vector"))
   :snippets (cons '("try" . "try {\n    $0\n} catch (${1:...}) {\n    \n}")
-                  (voxmacs-code--blocks "    " '("class" . "class ${1:Name}"))))
+                  (tome-code--blocks "    " '("class" . "class ${1:Name}"))))
 
-(voxmacs-define-language "java"
+(tome-define-language "java"
   :phrases '(("self dot" . "this.") ("block comment" . ("/* " . " */")) ("dock comment" . ("/** " . " */")))
   :functions '(("as list" . "Arrays.asList") ("list of" . "List.of") ("parse int" . "Integer.parseInt")
                ("print" . "System.out.println") ("print format" . "System.out.printf"))
@@ -264,14 +264,14 @@
   :function '("public void %s(" . ")")
   :naming "camel"
   :snippets (cons '("try" . "try {\n    $0\n} catch (${1:Exception} e) {\n    \n}")
-                  (voxmacs-code--blocks "    "
+                  (tome-code--blocks "    "
                                         '("if" . "if (${1:condition})") '("else" . "else")
                                         '("else when" . "else if (${1:condition})")
                                         '("for" . "for ($1; $2; $3)") '("while" . "while (${1:condition})")
                                         '("switch" . "switch (${1:value})")
                                         '("class" . "public class ${1:Name}"))))
 
-(voxmacs-define-language "js"
+(tome-define-language "js"
   :phrases '(("self dot" . "this.") ("block comment" . ("/* " . " */")) ("dock comment" . ("/** " . " */")))
   :functions '(("abs" . "Math.abs") ("entries" . "Object.entries") ("fetch" . "fetch") ("floor" . "Math.floor")
                ("from entries" . "Object.fromEntries") ("is array" . "Array.isArray") ("keys" . "Object.keys")
@@ -311,7 +311,7 @@
   :function '("function %s(" . ")")
   :naming "camel"
   :snippets (cons '("try" . "try {\n  $0\n} catch (${1:error}) {\n  \n}")
-                  (voxmacs-code--blocks "  "
+                  (tome-code--blocks "  "
                                         '("if" . "if (${1:condition})") '("else" . "else")
                                         '("else when" . "else if (${1:condition})")
                                         '("for" . "for (const ${1:item} of ${2:items})")
@@ -319,7 +319,7 @@
                                         '("switch" . "switch (${1:value})")
                                         '("class" . "class ${1:Name}"))))
 
-(voxmacs-define-language "typescript"
+(tome-define-language "typescript"
   :hint ": %s"
   :cast '(" as %s" . "")
   :extends "js"
@@ -330,9 +330,9 @@
            ("undefined" . "undefined") ("unknown" . "unknown") ("void" . "void"))
   :returns ": %s")
 
-(voxmacs-define-language "tsx" :extends "typescript")
+(tome-define-language "tsx" :extends "typescript")
 
-(voxmacs-define-language "go"
+(tome-define-language "go"
   :phrases '(("block comment" . ("/* " . " */")) ("dock comment" . "// ")
              ("if err" . ("if err != nil {\n\t" . "\n}")))
   :functions '(("append" . "append") ("capacity" . "cap") ("close" . "close") ("delete" . "delete")
@@ -369,14 +369,14 @@
   :returns " %s"
   :function '("func %s(" . ")")
   :naming "camel"
-  :snippets (voxmacs-code--blocks "\t"
+  :snippets (tome-code--blocks "\t"
                                   '("if" . "if ${1:condition}") '("else" . "else")
                                   '("else when" . "else if ${1:condition}")
                                   '("for" . "for ${1:i}, ${2:item} := range ${3:items}")
                                   '("while" . "for ${1:condition}")
                                   '("switch" . "switch ${1:value}")))
 
-(voxmacs-define-language "rust"
+(tome-define-language "rust"
   :phrases '(("self dot" . "self.") ("block comment" . ("/* " . " */")) ("dock comment" . "/// ")
              ("borrow" . "&") ("borrow mutable" . "&mut ") ("turbo fish" . ("::<" . ">"))
              ("if let some" . ("if let Some(" . ")")) ("if let okay" . ("if let Ok(" . ")"))
@@ -428,14 +428,14 @@
   :returns " -> %s"
   :function '("fn %s(" . ")")
   :naming "snake"
-  :snippets (voxmacs-code--blocks "    "
+  :snippets (tome-code--blocks "    "
                                   '("if" . "if ${1:condition}") '("else" . "else")
                                   '("else when" . "else if ${1:condition}")
                                   '("for" . "for ${1:item} in ${2:items}")
                                   '("while" . "while ${1:condition}")
                                   '("match" . "match ${1:value}")))
 
-(voxmacs-define-language "ruby"
+(tome-define-language "ruby"
   :operators '(("equals" . " = ") ("plus equals" . " += ") ("minus equals" . " -= ") ("times equals" . " *= ")
                ("divide equals" . " /= ") ("mod equals" . " %= ") ("plus" . " + ") ("minus" . " - ")
                ("times" . " * ") ("divide" . " / ") ("mod" . " % ") ("power" . " ** ") ("and" . " && ")
@@ -479,7 +479,7 @@
               ("class" . "class ${1:Name}\n  $0\nend")
               ("try" . "begin\n  $0\nrescue ${1:StandardError} => e\n  \nend")))
 
-(voxmacs-define-language "lua"
+(tome-define-language "lua"
   :operators '(("equals" . " = ") ("plus" . " + ") ("minus" . " - ") ("times" . " * ") ("divide" . " / ")
                ("floor divide" . " // ") ("mod" . " % ") ("power" . " ^ ") ("and" . " and ") ("or" . " or ")
                ("not" . "not ") ("bit and" . " & ") ("bit or" . " | ") ("bit ex or" . " ~ ") ("bit not" . "~")
@@ -510,7 +510,7 @@
               ("for" . "for ${1:_}, ${2:item} in ipairs(${3:items}) do\n  $0\nend")
               ("while" . "while ${1:condition} do\n  $0\nend")))
 
-(voxmacs-define-language "csharp"
+(tome-define-language "csharp"
   :operators '(("equals" . " = ") ("plus equals" . " += ") ("minus equals" . " -= ") ("times equals" . " *= ")
                ("divide equals" . " /= ") ("mod equals" . " %= ") ("plus" . " + ") ("minus" . " - ")
                ("times" . " * ") ("divide" . " / ") ("mod" . " % ") ("and" . " && ") ("or" . " || ")
@@ -557,7 +557,7 @@
   :except '("catch (%s " . ")")
   :cast '("(%s)" . "")
   :snippets (cons '("try" . "try {\n    $0\n} catch (${1:Exception} e) {\n    \n}")
-                  (voxmacs-code--blocks "    "
+                  (tome-code--blocks "    "
                                         '("if" . "if (${1:condition})") '("else" . "else")
                                         '("else when" . "else if (${1:condition})")
                                         '("for" . "foreach (var ${1:item} in ${2:items})")
@@ -565,7 +565,7 @@
                                         '("switch" . "switch (${1:value})")
                                         '("class" . "public class ${1:Name}"))))
 
-(voxmacs-define-language "css"
+(tome-define-language "css"
   :operators '(("plus" . " + ") ("minus" . " - ") ("times" . " * ") ("divide" . " / "))
   :keywords '(("auto" . "auto") ("font face" . "@font-face ") ("import" . "@import ") ("important" . " !important")
               ("inherit" . "inherit") ("initial" . "initial") ("key frames" . "@keyframes ")
@@ -579,7 +579,7 @@
                ("scale" . "scale") ("translate" . "translate") ("url" . "url") ("variable" . "var"))
   :snippets '(("media" . "@media ${1:query} {\n  $0\n}")))
 
-(voxmacs-define-language "html"
+(tome-define-language "html"
   :naming "say"
   :keywords '(("alt text" . (" alt=\"" . "\"")) ("aria label" . (" aria-label=\"" . "\""))
               ("class" . (" class=\"" . "\"")) ("disabled" . " disabled") ("for" . (" for=\"" . "\""))
@@ -589,14 +589,14 @@
               ("target" . (" target=\"" . "\"")) ("type" . (" type=\"" . "\"")) ("value" . (" value=\"" . "\"")))
   :phrases '(("block comment" . ("<!-- " . " -->"))))
 
-(voxmacs-define-language "markdown"
+(tome-define-language "markdown"
   :naming "say"
   :phrases '(("block comment" . ("<!-- " . " -->")) ("heading one" . "# ") ("heading two" . "## ")
              ("heading three" . "### ") ("heading four" . "#### ") ("heading five" . "##### ")
              ("heading six" . "###### ") ("code block" . ("```\n" . "\n```")))
   :snippets '(("link" . "[$1]($0)")))
 
-(voxmacs-define-language "kotlin"
+(tome-define-language "kotlin"
   :operators '(("equals" . " = ") ("plus equals" . " += ") ("minus equals" . " -= ") ("times equals" . " *= ")
                ("divide equals" . " /= ") ("mod equals" . " %= ") ("plus" . " + ") ("minus" . " - ")
                ("times" . " * ") ("divide" . " / ") ("mod" . " % ") ("and" . " && ") ("or" . " || ")
@@ -631,7 +631,7 @@
   :except '("catch (e: %s" . ")")
   :hint ": %s"
   :cast '(" as %s" . "")
-  :snippets (voxmacs-code--blocks "    "
+  :snippets (tome-code--blocks "    "
                                   '("if" . "if (${1:condition})") '("else" . "else")
                                   '("else when" . "else if (${1:condition})")
                                   '("for" . "for (${1:item} in ${2:items})")
@@ -639,7 +639,7 @@
                                   '("when" . "when (${1:value})")
                                   '("class" . "class ${1:Name}")))
 
-(voxmacs-define-language "php"
+(tome-define-language "php"
   :operators '(("equals" . " = ") ("plus equals" . " += ") ("minus equals" . " -= ") ("times equals" . " *= ")
                ("divide equals" . " /= ") ("mod equals" . " %= ") ("plus" . " + ") ("minus" . " - ")
                ("times" . " * ") ("divide" . " / ") ("mod" . " % ") ("power" . " ** ") ("and" . " && ")
@@ -680,7 +680,7 @@
   :except '("catch (%s $" . ")")
   :hint "%s "
   :cast '("(%s) " . "")
-  :snippets (voxmacs-code--blocks "    "
+  :snippets (tome-code--blocks "    "
                                   '("if" . "if (${1:condition})") '("else" . "else")
                                   '("else when" . "elseif (${1:condition})")
                                   '("for" . "foreach ($1 as $2)")
@@ -688,7 +688,7 @@
                                   '("switch" . "switch (${1:value})")
                                   '("class" . "class ${1:Name}")))
 
-(voxmacs-define-language "scala"
+(tome-define-language "scala"
   :operators '(("equals" . " = ") ("plus equals" . " += ") ("minus equals" . " -= ") ("times equals" . " *= ")
                ("divide equals" . " /= ") ("plus" . " + ") ("minus" . " - ") ("times" . " * ")
                ("divide" . " / ") ("mod" . " % ") ("and" . " && ") ("or" . " || ") ("not" . "!")
@@ -722,14 +722,14 @@
   :hint ": %s"
   :cast '(".asInstanceOf[%s]" . "")
   :snippets (cons '("match" . "${1:value} match {\n  case $0\n}")
-                  (voxmacs-code--blocks "  "
+                  (tome-code--blocks "  "
                                         '("if" . "if (${1:condition})") '("else" . "else")
                                         '("else when" . "else if (${1:condition})")
                                         '("for" . "for (${1:item} <- ${2:items})")
                                         '("while" . "while (${1:condition})")
                                         '("class" . "class ${1:Name}"))))
 
-(voxmacs-define-language "elixir"
+(tome-define-language "elixir"
   :operators '(("equals" . " = ") ("plus" . " + ") ("minus" . " - ") ("times" . " * ") ("divide" . " / ")
                ("and" . " and ") ("or" . " or ") ("not" . "not ") ("pipe" . " |> ")
                ("lambda" . ("fn " . " -> end")))
@@ -755,7 +755,7 @@
               ("cond" . "cond do\n  ${1:condition} -> $0\nend")
               ("case" . "case ${1:value} do\n  $0\nend")))
 
-(voxmacs-define-language "r"
+(tome-define-language "r"
   :operators '(("equals" . " <- ") ("plus" . " + ") ("minus" . " - ") ("times" . " * ") ("divide" . " / ")
                ("floor divide" . " %/% ") ("mod" . " %% ") ("power" . " ^ ") ("and" . " & ") ("or" . " | ")
                ("not" . "!") ("pipe" . " |> ") ("subscript" . ("[" . "]")) ("lambda" . ("function(" . ") ")))
@@ -778,13 +778,13 @@
                ("knitter" . "knitr") ("lubridate" . "lubridate") ("purr" . "purrr") ("read r" . "readr")
                ("tidier" . "tidyr") ("tidy verse" . "tidyverse"))
   :import "library(%s)"
-  :snippets (voxmacs-code--blocks "  "
+  :snippets (tome-code--blocks "  "
                                   '("if" . "if (${1:condition})") '("else" . "else")
                                   '("else when" . "else if (${1:condition})")
                                   '("for" . "for (${1:item} in ${2:items})")
                                   '("while" . "while (${1:condition})")))
 
-(voxmacs-define-language "sql"
+(tome-define-language "sql"
   :operators '(("equals" . " = ") ("plus" . " + ") ("minus" . " - ") ("times" . " * ") ("divide" . " / ")
                ("mod" . " % ") ("and" . " AND ") ("or" . " OR ") ("not" . "NOT "))
   :comparisons '(("equal" . " = ") ("not equal" . " <> ") ("greater" . " > ") ("less" . " < ")
@@ -808,5 +808,5 @@
                ("min" . "MIN") ("sum" . "SUM"))
   :cast '("CAST(" . " AS %s)"))
 
-(provide 'voxmacs-code-languages)
-;;; voxmacs-code-languages.el ends here
+(provide 'tome-code-languages)
+;;; tome-code-languages.el ends here

@@ -7,9 +7,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"voxmacs/helper/base"
-	"voxmacs/helper/testset"
-	"voxmacs/helper/vocabulary"
+	"github.com/Chris-Peralta/incant/base"
+	"github.com/Chris-Peralta/incant/testset"
+	"github.com/Chris-Peralta/incant/vocabulary"
 )
 
 const edits4PerPhrase = 6

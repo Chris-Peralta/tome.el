@@ -15,7 +15,7 @@ import (
 	"slices"
 	"strings"
 
-	"voxmacs/helper/testset"
+	"github.com/Chris-Peralta/incant/testset"
 )
 
 var (

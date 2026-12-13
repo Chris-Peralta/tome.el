@@ -1,11 +1,11 @@
-;;; voxmacs-vocabulary.el --- The voxmacs grammar -*- lexical-binding: t -*-
+;;; tome-vocabulary.el --- The Tome grammar -*- lexical-binding: t -*-
 
 ;; SPDX-License-Identifier: AGPL-3.0-or-later
 
 ;;; Commentary:
 
-;; Every word, rule and template voxmacs recognizes, as phony rules
-;; (see `voxmacs-phony.el').  grammar/vocabulary.json is written from
+;; Every word, rule and template Tome recognizes, as phony rules
+;; (see `incant-phony.el').  grammar/vocabulary.json is written from
 ;; these by tools/phony-export.sh; edit them here, then run it.
 ;;
 ;; A slot is a list of words; a rule names alternatives of slots, other
@@ -16,11 +16,11 @@
 
 ;;; Code:
 
-(require 'voxmacs-phony)
+(require 'incant-phony)
 
-(voxmacs-vocabulary-data
- :module voxmacs
- :prefix "voxmacs-"
+(incant-vocabulary-data
+ :module tome
+ :prefix "tome-"
  :version 1
  :parts (awake code-scopes dictation)
  :text (:command "prose" :field "text")
@@ -57,7 +57,7 @@
 
 ;;;; Slots
 
-(voxmacs-slot action :action t
+(incant-slot action :action t
   "take" "chuck" "front" "post" "change" "clone" "drink" "pour" "place"
   "copy" "carve" "comment" "indent" "dedent" "join" "break" "drop" "float"
   "puff" "clone up" "give" "increment" "decrement" "arrange" "shuffle"
@@ -66,31 +66,31 @@
   "define" "reference" "hover" "type deaf" "relabel" "quick fix" "extract"
   "narrow" "tidy" "fuse" "break point" "clear break point" "snip make"
   "phones")
-(voxmacs-slot transfer :action t
+(incant-slot transfer :action t
   "bring" "move")
-(voxmacs-slot exchange :action t
+(incant-slot exchange :action t
   "swap")
-(voxmacs-slot paste :action t
+(incant-slot paste :action t
   "paste")
-(voxmacs-slot drag :action t
+(incant-slot drag :action t
   "drag up" "drag down")
-(voxmacs-slot wrap :action t
+(incant-slot wrap :action t
   "wrap" "repack")
-(voxmacs-slot snipwrap :action t
+(incant-slot snipwrap :action t
   "wrap")
-(voxmacs-slot snip :action t
+(incant-slot snip :action t
   "snip")
-(voxmacs-slot snippet :field "snippet")
-(voxmacs-slot operator :field "name"
+(incant-slot snippet :field "snippet")
+(incant-slot operator :field "name"
   "address of" "and" "bit and" "bit ex or" "bit not" "bit or" "decrement"
   "dereference" "divide" "divide equals" "equals" "floor divide" "increment"
   "lambda" "left shift" "minus" "minus equals" "mod" "mod equals" "not" "or"
   "pipe" "plus" "plus equals" "power" "right shift" "subscript" "times"
   "times equals")
-(voxmacs-slot comparison :field "name"
+(incant-slot comparison :field "name"
   "equal" "greater" "greater or equal" "in" "less" "less or equal" "like"
   "none" "not equal" "not in" "not none" "weak equal" "weak not equal")
-(voxmacs-slot keyword :field "name"
+(incant-slot keyword :field "name"
   "a wait" "abstract" "after" "alias" "alt text" "and" "aria label" "as"
   "ascending" "assert" "asynchronous" "auto" "base" "begin" "break" "case"
   "catch" "class" "companion object" "cond" "const" "continue" "create table"
@@ -114,7 +114,7 @@
   "unsafe" "unset" "unsigned" "until" "update" "use" "using" "val" "value"
   "values" "var" "virtual" "void" "volatile" "when" "where" "while" "with"
   "yield")
-(voxmacs-slot codetype :field "name"
+(incant-slot codetype :field "name"
   "any" "array" "big integer" "boolean" "box" "byte" "byte array" "bytes"
   "callable" "character" "complex" "date" "decimal" "dictionary" "double"
   "error" "float" "frozen set" "hash" "hash map" "hash set" "integer"
@@ -122,12 +122,12 @@
   "number" "object" "option" "result" "rune" "sequence" "set" "short" "size"
   "slice" "string" "symbol" "text" "timestamp" "tuple" "undefined" "union"
   "unit" "unknown" "unsigned" "var char" "vector" "void")
-(voxmacs-slot phrase :command "phrase" :field "name"
+(incant-slot phrase :command "phrase" :field "name"
   "block comment" "borrow" "borrow mutable" "code block" "dock comment"
   "dunder in it" "from import" "heading five" "heading four" "heading one"
   "heading six" "heading three" "heading two" "if err" "if let error"
   "if let okay" "if let some" "self dot" "turbo fish")
-(voxmacs-slot codefunction :field "name"
+(incant-slot codefunction :field "name"
   "abs" "all" "any" "append" "apply" "as character" "as data frame"
   "as factor" "as integer" "as list" "as numeric" "assert" "attribute"
   "average" "ay to eye" "boolean" "calculate" "capacity" "clamp"
@@ -150,7 +150,7 @@
   "table sort" "table unpack" "tail" "time now" "to do" "to number"
   "to string" "translate" "try parse" "tuple" "type" "unique" "url" "values"
   "var dump" "variable" "zip")
-(voxmacs-slot codemethod :field "name"
+(incant-slot codemethod :field "name"
   "add" "any" "append" "as ref" "at" "back" "begin" "char at" "clear" "clone"
   "collect" "concat" "contains" "contains key" "copy" "count" "distinct"
   "each" "empty" "end" "ends with" "equals" "erase" "expect" "extend"
@@ -162,7 +162,7 @@
   "size" "slice" "some" "sort" "split" "starts with" "stream" "strip"
   "substring" "swap" "to list" "to lower" "to string" "to upper" "trim"
   "unwrap" "unwrap or" "update" "upper" "values" "where")
-(voxmacs-slot library :field "name"
+(incant-slot library :field "name"
   "algorithm" "arg parse" "arguments" "array list" "arrays" "assert" "bit"
   "buf i o" "c l lib" "collections" "context" "crypto" "d plier"
   "data classes" "date time" "debug" "definition" "dev tools" "envy" "error"
@@ -176,7 +176,7 @@
   "string convert" "strings" "sub process" "sync" "system" "table" "tasks"
   "text" "tidier" "tidy verse" "time" "type" "typing" "u t f eight"
   "unordered map" "vector" "yaml")
-(voxmacs-slot annotation :field "name"
+(incant-slot annotation :field "name"
   "abstract method" "allow" "assert" "assert equal" "assert not equal"
   "cache" "class method" "concatenate" "config test" "data class" "debug"
   "deprecated" "derive" "error" "error print line" "format"
@@ -184,7 +184,7 @@
   "obsolete" "override" "panic" "print" "print line" "property"
   "serializable" "static method" "suppress warnings" "test" "to do" "vector"
   "warning" "wraps")
-(voxmacs-slot exception :field "name"
+(incant-slot exception :field "name"
   "argument error" "argument exception" "argument null" "assertion error"
   "attribute error" "error" "exception" "file not found error"
   "i o exception" "illegal argument" "illegal state" "import error"
@@ -195,33 +195,33 @@
   "runtime error" "runtime exception" "standard error" "stop iteration"
   "syntax error" "timeout error" "type error" "unsupported operation"
   "user error" "value error" "zero division error")
-(voxmacs-slot funkwrap :action t
+(incant-slot funkwrap :action t
   "funk wrap")
-(voxmacs-slot annowrap :action t
+(incant-slot annowrap :action t
   "anno wrap")
-(voxmacs-slot void :field "name"
+(incant-slot void :field "name"
   "void")
-(voxmacs-slot callaction :action t
+(incant-slot callaction :action t
   "call")
-(voxmacs-slot reformat :action t
+(incant-slot reformat :action t
   "format")
-(voxmacs-slot position :field "position"
+(incant-slot position :field "position"
   "to" "after" "before")
-(voxmacs-slot modifier :role "simple-modifier"
+(incant-slot modifier :role "simple-modifier"
   "head" "tail" "inside" "bounds" "leading" "trailing" "just" "visible"
   "start of" "end of" "content" "empty" "its" "trim")
-(voxmacs-slot range :role "range"
+(incant-slot range :role "range"
   "past" "until" "between")
-(voxmacs-slot slice
+(incant-slot slice
   "slice")
-(voxmacs-slot pasted
+(incant-slot pasted
   "paste")
-(voxmacs-slot color :role "hat-color"
+(incant-slot color :role "hat-color"
   "blue" "green" "red" "pink" "yellow" "navy" "apricot" "user color three"
   "user color four")
-(voxmacs-slot shape :role "hat-shape"
+(incant-slot shape :role "hat-shape"
   "ex" "fox" "wing" "hole" "frame" "curve" "glim" "play" "cross" "bolt")
-(voxmacs-slot scope
+(incant-slot scope
   "full line" "line" "short block" "block" "code cell" "char"
   "sub sub section" "sub section" "sub paragraph" "sub" "token" "sentence"
   "file" "link" "left paint" "right paint" "short paint" "paint" "instance"
@@ -229,96 +229,96 @@
   "escaped round" "escaped box" "escaped quad" "escaped twin" "section"
   "part" "chapter" "paragraph" "environment" "command" "element" "tags"
   "start tag" "end tag")
-(voxmacs-slot codescope
+(incant-slot codescope
   "funk name" "class name" "params" "funk" "arg" "statement" "class" "call"
   "comment" "lambda" "list" "map" "item" "key" "value" "name" "type"
   "condition" "identifier" "invoke" "branch" "if state" "regex" "unit"
   "selector" "attribute")
-(voxmacs-slot ordinal
+(incant-slot ordinal
   "first" "second" "third" "fourth" "fifth" "sixth" "seventh" "eighth"
   "ninth" "tenth" "eleventh" "twelfth" "thirteenth" "fourteenth" "fifteenth"
   "sixteenth" "seventeenth" "eighteenth" "nineteenth" "twentieth")
-(voxmacs-slot relative :role "relative"
+(incant-slot relative :role "relative"
   "next" "previous")
-(voxmacs-slot mark :role "mark"
+(incant-slot mark :role "mark"
   "this" "that" "source" "nothing" "clip" "primary" "mark" "yank" "match"
   "problem")
-(voxmacs-slot register :role "register"
+(incant-slot register :role "register"
   "register")
-(voxmacs-slot row
+(incant-slot row
   "row" "up" "down")
-(voxmacs-slot longrow
+(incant-slot longrow
   "long row")
-(voxmacs-slot side :role "side"
+(incant-slot side :role "side"
   "inside" "outside")
-(voxmacs-slot car :role "literal-character"
+(incant-slot car :role "literal-character"
   "car")
-(voxmacs-slot numb :role "literal-number" :command ""
+(incant-slot numb :role "literal-number" :command ""
   "number")
-(voxmacs-slot formatter :command "dictate" :field "formatter"
+(incant-slot formatter :command "dictate" :field "formatter"
   "say" "sentence" "title" "snake" "camel" "pascal" "dash" "constant"
   "all cap" "all down" "dotted" "dub string" "string" "dunder" "packed"
   "padded" "slasher" "conga" "smash" "trot" "proud" "leap")
-(voxmacs-slot reformatter :field "formatter"
+(incant-slot reformatter :field "formatter"
   "capital" "unformat")
-(voxmacs-slot letter :command "key" :field "keys"
+(incant-slot letter :command "key" :field "keys"
   "air" "bomb" "cap" "drum" "elm" "fine" "gust" "hush" "imp" "joy" "crunch"
   "lamp" "mike" "north" "ox" "pit" "queen" "ram" "sun" "trap" "urge" "van"
   "web" "lex" "yard" "zone")
-(voxmacs-slot symbol :command "key" :field "keys"
+(incant-slot symbol :command "key" :field "keys"
   "dot" "comma" "semi" "colon" "question" "bang" "star" "pound" "percent"
   "at sign" "amper" "minus" "equals" "plus" "tilde" "underscore" "left paren"
   "right paren" "left square" "right square" "left brace" "right brace"
   "left angle" "right angle" "slash" "backslash" "caret" "pipe" "quote"
   "double quote" "grave" "dollar")
-(voxmacs-slot special
+(incant-slot special
   "special")
-(voxmacs-slot emacs :field "name")
-(voxmacs-slot abbreviation :field "name"
+(incant-slot emacs :field "name")
+(incant-slot abbreviation :field "name"
   "argument" "arguments" "attribute" "boolean" "buffer" "character"
   "configuration" "context" "database" "directory" "document" "environment"
   "error" "expression" "function" "index" "information" "initialize"
   "iterator" "length" "library" "maximum" "message" "minimum" "number"
   "object" "parameter" "pointer" "previous" "reference" "request" "response"
   "source" "temporary" "utilities" "value" "variable")
-(voxmacs-slot macro :field "text")
-(voxmacs-slot customaction :action t)
-(voxmacs-slot customcommand :command "")
-(voxmacs-slot customcount :command "")
-(voxmacs-slot customscope)
-(voxmacs-slot customplural :role "custom-plural")
-(voxmacs-slot custommark :role "mark")
-(voxmacs-slot every :role "every"
+(incant-slot macro :field "text")
+(incant-slot customaction :action t)
+(incant-slot customcommand :command "")
+(incant-slot customcount :command "")
+(incant-slot customscope)
+(incant-slot customplural :role "custom-plural")
+(incant-slot custommark :role "mark")
+(incant-slot every :role "every"
   "every")
-(voxmacs-slot grand :role "ancestor"
+(incant-slot grand :role "ancestor"
   "grand")
-(voxmacs-slot last :role "last"
+(incant-slot last :role "last"
   "last")
-(voxmacs-slot language :field "language"
+(incant-slot language :field "language"
   "python" "java script" "type script" "rust" "go lang" "c plus plus"
   "c sharp" "java" "ruby" "lua" "bash" "c s s" "c lang" "h t m l" "json"
   "yaml" "markdown" "emacs lisp" "kotlin" "p h p" "scala" "elixir" "r lang"
   "s q l")
-(voxmacs-slot modkey
+(incant-slot modkey
   "control" "shift" "meta" "super")
-(voxmacs-slot arrow :command "key" :field "keys"
+(incant-slot arrow :command "key" :field "keys"
   "up" "down" "left" "right")
-(voxmacs-slot specialkey :command "key" :field "keys"
+(incant-slot specialkey :command "key" :field "keys"
   "enter" "escape" "tab" "space" "wipe" "delete" "forward delete" "home"
   "end" "page up" "page down" "insert")
-(voxmacs-slot fkey :command "key" :field "keys"
+(incant-slot fkey :command "key" :field "keys"
   "f one" "f two" "f three" "f four" "f five" "f six" "f seven" "f eight"
   "f nine" "f ten" "f eleven" "f twelve")
-(voxmacs-slot typed :role "typed" :command "typed" :field "text"
+(incant-slot typed :role "typed" :command "typed" :field "text"
   "new line" "double dash" "triple quote" "triple grave" "dot dot" "ellipsis"
   "comma and" "arrow" "dub arrow" "dot pie" "dot see" "dot see sharp"
   "dot c s s" "dot c s v" "dot h t m l" "dot jason" "dot java"
   "dot java script" "dot type script" "dot go lang" "dot mark down"
   "dot shell" "dot text" "dot toml" "dot log" "dot s v g" "dot tar")
-(voxmacs-slot pair :command "pair" :field "name"
+(incant-slot pair :command "pair" :field "name"
   "round" "box" "curly" "diamond" "quad" "twin" "skis" "escaped round"
   "escaped box" "escaped quad" "escaped twin")
-(voxmacs-slot plural
+(incant-slot plural
   "full lines" "lines" "short blocks" "blocks" "code cells" "chars"
   "sub sub sections" "sub sections" "sub paragraphs" "subs" "tokens"
   "sentences" "files" "links" "left paints" "right paints" "short paints"
@@ -326,35 +326,35 @@
   "diamonds" "quads" "twins" "skis" "escaped rounds" "escaped boxes"
   "escaped quads" "escaped twins" "sections" "parts" "chapters" "paragraphs"
   "environments" "commands" "elements" "tags" "start tags" "end tags")
-(voxmacs-slot codeplural
+(incant-slot codeplural
   "funk names" "class names" "params" "funks" "args" "statements" "classes"
   "calls" "comments" "lambdas" "lists" "maps" "items" "keys" "values" "names"
   "types" "conditions" "identifiers" "invokes" "branches" "if states"
   "regexes" "units" "selectors" "attributes")
-(voxmacs-slot direction :role "direction"
+(incant-slot direction :role "direction"
   "forward" "backward")
-(voxmacs-slot zero
+(incant-slot zero
   "zero")
-(voxmacs-slot unit
+(incant-slot unit
   "one" "two" "three" "four" "five" "six" "seven" "eight" "nine")
-(voxmacs-slot teen
+(incant-slot teen
   "ten" "eleven" "twelve" "thirteen" "fourteen" "fifteen" "sixteen"
   "seventeen" "eighteen" "nineteen")
-(voxmacs-slot tens
+(incant-slot tens
   "twenty" "thirty" "forty" "fifty" "sixty" "seventy" "eighty" "ninety")
-(voxmacs-slot vertical :field "name"
+(incant-slot vertical :field "name"
   "up" "down")
-(voxmacs-slot horizontal :field "name"
+(incant-slot horizontal :field "name"
   "left" "right")
-(voxmacs-slot lineunit :field "unit"
+(incant-slot lineunit :field "unit"
   "line" "lines")
-(voxmacs-slot textunit :field "unit"
+(incant-slot textunit :field "unit"
   "word" "words" "character" "characters")
-(voxmacs-slot press :command "key"
+(incant-slot press :command "key"
   "press")
-(voxmacs-slot split
+(incant-slot split
   "split")
-(voxmacs-slot rowcommand :command ""
+(incant-slot rowcommand :command ""
   "split right" "split down" "split next" "split last" "split solo"
   "split max" "split rebalance" "split clear" "split flip" "tab next"
   "tab previous" "tab close" "tab open" "tab restore" "tab duplicate"
@@ -365,37 +365,37 @@
   "command history" "help voxmacs" "help alphabet" "help symbols"
   "help formatters" "help scopes" "help keys" "help pairs" "help operators"
   "help reserved" "help snip")
-(voxmacs-slot countcommand :command ""
+(incant-slot countcommand :command ""
   "split grow" "split shrink" "split widen" "split narrow" "term left"
   "term right" "term up" "term down" "term kill" "transpose char"
   "transpose word" "transpose line" "transpose term" "transpose sentence")
-(voxmacs-slot lookup :command ""
+(incant-slot lookup :command ""
   "describe function" "describe variable" "describe symbol" "customize face"
   "apropos" "manual" "find" "find back" "replace" "switch buffer" "occur"
   "help search")
-(voxmacs-slot search
+(incant-slot search
   "seek")
-(voxmacs-slot searchback :role "backward"
+(incant-slot searchback :role "backward"
   "seek back")
-(voxmacs-slot hatletter :copy-of letter)
-(voxmacs-slot hatzero :copy-of zero)
-(voxmacs-slot hatunit :copy-of unit)
-(voxmacs-slot hatsymbol :copy-of symbol)
-(voxmacs-slot hatspecial :copy-of special)
-(voxmacs-slot wake "wake up")
+(incant-slot hatletter :copy-of letter)
+(incant-slot hatzero :copy-of zero)
+(incant-slot hatunit :copy-of unit)
+(incant-slot hatsymbol :copy-of symbol)
+(incant-slot hatspecial :copy-of special)
+(incant-slot wake "wake up")
 
 ;;;; Rules
 
-(voxmacs-rule target (awake) :interface t :value voxmacs-reader-target :role "list" :target ""
+(incant-rule target (awake) :interface t :value tome-reader-target :role "list" :target ""
   (span (? "and" span (? "and" span (? "and" span)))))
-(voxmacs-rule span (awake) :role "span" :target ""
+(incant-rule span (awake) :role "span" :target ""
   ((? chain) line connective number)
   (primitive (? connective primitive))
   (connective primitive))
-(voxmacs-rule connective (awake) :role "connective"
+(incant-rule connective (awake) :role "connective"
   range
   (slice (? range)))
-(voxmacs-rule primitive (awake) :role "primitive"
+(incant-rule primitive (awake) :role "primitive"
   ((? chain) (? color) (? shape) hat)
   ((? chain) (? "this") split small)
   ((? chain) mark)
@@ -405,9 +405,9 @@
   chain
   ((? chain) car grapheme)
   ((? chain) numb number))
-(voxmacs-rule chain (awake) :role "modifiers"
+(incant-rule chain (awake) :role "modifiers"
   (mod (? mod (? mod))))
-(voxmacs-rule mod (awake)
+(incant-rule mod (awake)
   modifier
   (side "car" grapheme)
   kind
@@ -422,49 +422,49 @@
   ((? every) ordinal small pkind)
   ((? every) last small pkind)
   ((? every) relative small pkind))
-(voxmacs-rule nth (awake) :role "ordinal-or-last"
+(incant-rule nth (awake) :role "ordinal-or-last"
   ordinal
   ((? ordinal) last))
-(voxmacs-rule kind (awake) :role "scope" :versioned t
+(incant-rule kind (awake) :role "scope" :versioned t
   scope
   customscope
   ("glyph" grapheme))
-(voxmacs-rule kind (code-scopes) :role "scope" :versioned t
+(incant-rule kind (code-scopes) :role "scope" :versioned t
   scope
   codescope
   customscope
   ("glyph" grapheme))
-(voxmacs-rule pkind (awake) :role "plural-scope" :versioned t
+(incant-rule pkind (awake) :role "plural-scope" :versioned t
   plural
   customplural)
-(voxmacs-rule pkind (code-scopes) :role "plural-scope" :versioned t
+(incant-rule pkind (code-scopes) :role "plural-scope" :versioned t
   plural
   codeplural
   customplural)
-(voxmacs-rule line (awake) :role "line"
+(incant-rule line (awake) :role "line"
   (row small)
   (longrow number))
-(voxmacs-rule small (awake dictation) :field "count"
+(incant-rule small (awake dictation) :field "count"
   zero
   unit
   teen
   (tens (? unit)))
-(voxmacs-rule number (awake) :field "text"
+(incant-rule number (awake) :field "text"
   (unit "hundred" (? small))
   (small (? small (? small))))
-(voxmacs-rule grapheme (awake) :role "character"
+(incant-rule grapheme (awake) :role "character"
   letter
   zero
   unit
   symbol
   special)
-(voxmacs-rule hat (awake) :role "hat"
+(incant-rule hat (awake) :role "hat"
   hatletter
   hatzero
   hatunit
   hatsymbol
   hatspecial)
-(voxmacs-rule unmodified (awake dictation)
+(incant-rule unmodified (awake dictation)
   letter
   zero
   unit
@@ -472,17 +472,17 @@
   arrow
   specialkey
   fkey)
-(voxmacs-rule mods (awake dictation) :field "keys"
+(incant-rule mods (awake dictation) :field "keys"
   (modkey (? modkey (? modkey))))
-(voxmacs-rule key (awake dictation)
+(incant-rule key (awake dictation)
   ((? mods) unmodified))
-(voxmacs-rule keys (awake dictation) :role "keys" :field "keys"
+(incant-rule keys (awake dictation) :role "keys" :field "keys"
   (key (? key (? key))))
-(voxmacs-rule letters (awake dictation) :role "spelling" :field "text"
+(incant-rule letters (awake dictation) :role "spelling" :field "text"
   (letter (? letter (? letter (? letter (? letter (? letter (? letter (? letter (? letter (? letter)))))))))))
-(voxmacs-rule chord (awake) :command "key" :field "keys"
+(incant-rule chord (awake) :command "key" :field "keys"
   (mods unmodified))
-(voxmacs-rule found (awake) :target "text"
+(incant-rule found (awake) :target "text"
   ((? chain) search)
   ((? chain) searchback))
 
@@ -490,138 +490,138 @@
 
 ;;; awake
 
-(voxmacs-template awake (action target))
-(voxmacs-template awake (transfer target (? position target)))
-(voxmacs-template awake (exchange span "with" span) :plain ("with"))
-(voxmacs-template awake (paste position target))
-(voxmacs-template awake (drag (? target)))
-(voxmacs-template awake (pair wrap target))
-(voxmacs-template awake (void wrap target))
-(voxmacs-template awake (snippet snipwrap target))
-(voxmacs-template awake (funkwrap codefunction target))
-(voxmacs-template awake (annowrap annotation target))
-(voxmacs-template awake (snip snippet (? position target)))
-(voxmacs-template awake (callaction target (? "on" target)) :plain ("on"))
-(voxmacs-template awake (customaction target))
-(voxmacs-template awake (action found text))
-(voxmacs-template awake (transfer found text))
-(voxmacs-template awake (transfer target position found text))
-(voxmacs-template awake (paste position found text))
-(voxmacs-template awake (customaction found text))
-(voxmacs-template awake (exchange span "with" found text) :plain ("with"))
-(voxmacs-template awake (drag found text))
-(voxmacs-template awake (pair wrap found text))
-(voxmacs-template awake (void wrap found text))
-(voxmacs-template awake (snippet snipwrap found text))
-(voxmacs-template awake (funkwrap codefunction found text))
-(voxmacs-template awake (annowrap annotation found text))
-(voxmacs-template awake (snip snippet position found text))
-(voxmacs-template awake (callaction found text))
-(voxmacs-template awake (callaction target "on" found text) :plain ("on"))
-(voxmacs-template awake (reformat formatter "at" found text) :plain ("at"))
-(voxmacs-template awake (reformat reformatter "at" found text) :plain ("at"))
-(voxmacs-template awake (customcommand))
-(voxmacs-template awake (customcount (? small)))
-(voxmacs-template awake (reformat formatter "at" target) :plain ("at"))
-(voxmacs-template awake (reformat reformatter "at" target) :plain ("at"))
-(voxmacs-template awake ("scratch that"))
-(voxmacs-template awake ("redo that"))
-(voxmacs-template awake ("go ahead"))
-(voxmacs-template awake ("cancel"))
-(voxmacs-template awake ("clear language mode"))
-(voxmacs-template awake ("run" emacs))
-(voxmacs-template awake ("force" language))
-(voxmacs-template awake (numb number))
-(voxmacs-template awake (small "times"))
-(voxmacs-template awake ("repeat that" (? small (? "times"))))
-(voxmacs-template awake ("twice"))
-(voxmacs-template awake ("again"))
-(voxmacs-template awake ("cancel cancel") :plain ("cancel cancel"))
-(voxmacs-template awake (letter))
-(voxmacs-template awake (symbol))
-(voxmacs-template awake (arrow))
-(voxmacs-template awake (specialkey))
-(voxmacs-template awake (fkey))
-(voxmacs-template awake (chord))
-(voxmacs-template awake (press keys))
-(voxmacs-template awake (press mods))
-(voxmacs-template awake ("spell" letters))
-(voxmacs-template awake ("ship" letters))
-(voxmacs-template awake (typed))
-(voxmacs-template awake (pair))
-(voxmacs-template awake ("brief" abbreviation))
-(voxmacs-template awake ("date insert"))
-(voxmacs-template awake ("timestamp insert"))
-(voxmacs-template awake ("padding"))
-(voxmacs-template awake ("pad" symbol))
-(voxmacs-template awake ("macro record"))
-(voxmacs-template awake ("macro stop"))
-(voxmacs-template awake ("macro play" (? macro)))
-(voxmacs-template awake ("macro save" "as" text) :plain ("as"))
-(voxmacs-template awake (rowcommand))
-(voxmacs-template awake (countcommand (? small)))
-(voxmacs-template awake (lookup text))
-(voxmacs-template awake ("go split" small))
-(voxmacs-template awake ("go tab" small))
-(voxmacs-template awake ("tutorial" small))
-(voxmacs-template awake ("scroll up" (? small)))
-(voxmacs-template awake ("scroll down" (? small)))
-(voxmacs-template awake ("prefix" (? small)))
-(voxmacs-template awake ("dictation mode"))
-(voxmacs-template awake ("mixed mode"))
-(voxmacs-template awake ("math" operator))
-(voxmacs-template awake ("is" comparison))
-(voxmacs-template awake ("put" keyword))
-(voxmacs-template awake ("type" codetype))
-(voxmacs-template awake ("returns" codetype))
-(voxmacs-template awake ("funky" text))
-(voxmacs-template awake ("is type" codetype))
-(voxmacs-template awake ("cast to" codetype))
-(voxmacs-template awake (phrase))
-(voxmacs-template awake ("funk" codefunction))
-(voxmacs-template awake ("dot" codemethod))
-(voxmacs-template awake ("import" library))
-(voxmacs-template awake ("include" library))
-(voxmacs-template awake ("anno" annotation))
-(voxmacs-template awake ("raise" exception))
-(voxmacs-template awake ("except" exception))
-(voxmacs-template awake (formatter pasted))
-(voxmacs-template awake (formatter text))
+(incant-template awake (action target))
+(incant-template awake (transfer target (? position target)))
+(incant-template awake (exchange span "with" span) :plain ("with"))
+(incant-template awake (paste position target))
+(incant-template awake (drag (? target)))
+(incant-template awake (pair wrap target))
+(incant-template awake (void wrap target))
+(incant-template awake (snippet snipwrap target))
+(incant-template awake (funkwrap codefunction target))
+(incant-template awake (annowrap annotation target))
+(incant-template awake (snip snippet (? position target)))
+(incant-template awake (callaction target (? "on" target)) :plain ("on"))
+(incant-template awake (customaction target))
+(incant-template awake (action found text))
+(incant-template awake (transfer found text))
+(incant-template awake (transfer target position found text))
+(incant-template awake (paste position found text))
+(incant-template awake (customaction found text))
+(incant-template awake (exchange span "with" found text) :plain ("with"))
+(incant-template awake (drag found text))
+(incant-template awake (pair wrap found text))
+(incant-template awake (void wrap found text))
+(incant-template awake (snippet snipwrap found text))
+(incant-template awake (funkwrap codefunction found text))
+(incant-template awake (annowrap annotation found text))
+(incant-template awake (snip snippet position found text))
+(incant-template awake (callaction found text))
+(incant-template awake (callaction target "on" found text) :plain ("on"))
+(incant-template awake (reformat formatter "at" found text) :plain ("at"))
+(incant-template awake (reformat reformatter "at" found text) :plain ("at"))
+(incant-template awake (customcommand))
+(incant-template awake (customcount (? small)))
+(incant-template awake (reformat formatter "at" target) :plain ("at"))
+(incant-template awake (reformat reformatter "at" target) :plain ("at"))
+(incant-template awake ("scratch that"))
+(incant-template awake ("redo that"))
+(incant-template awake ("go ahead"))
+(incant-template awake ("cancel"))
+(incant-template awake ("clear language mode"))
+(incant-template awake ("run" emacs))
+(incant-template awake ("force" language))
+(incant-template awake (numb number))
+(incant-template awake (small "times"))
+(incant-template awake ("repeat that" (? small (? "times"))))
+(incant-template awake ("twice"))
+(incant-template awake ("again"))
+(incant-template awake ("cancel cancel") :plain ("cancel cancel"))
+(incant-template awake (letter))
+(incant-template awake (symbol))
+(incant-template awake (arrow))
+(incant-template awake (specialkey))
+(incant-template awake (fkey))
+(incant-template awake (chord))
+(incant-template awake (press keys))
+(incant-template awake (press mods))
+(incant-template awake ("spell" letters))
+(incant-template awake ("ship" letters))
+(incant-template awake (typed))
+(incant-template awake (pair))
+(incant-template awake ("brief" abbreviation))
+(incant-template awake ("date insert"))
+(incant-template awake ("timestamp insert"))
+(incant-template awake ("padding"))
+(incant-template awake ("pad" symbol))
+(incant-template awake ("macro record"))
+(incant-template awake ("macro stop"))
+(incant-template awake ("macro play" (? macro)))
+(incant-template awake ("macro save" "as" text) :plain ("as"))
+(incant-template awake (rowcommand))
+(incant-template awake (countcommand (? small)))
+(incant-template awake (lookup text))
+(incant-template awake ("go split" small))
+(incant-template awake ("go tab" small))
+(incant-template awake ("tutorial" small))
+(incant-template awake ("scroll up" (? small)))
+(incant-template awake ("scroll down" (? small)))
+(incant-template awake ("prefix" (? small)))
+(incant-template awake ("dictation mode"))
+(incant-template awake ("mixed mode"))
+(incant-template awake ("math" operator))
+(incant-template awake ("is" comparison))
+(incant-template awake ("put" keyword))
+(incant-template awake ("type" codetype))
+(incant-template awake ("returns" codetype))
+(incant-template awake ("funky" text))
+(incant-template awake ("is type" codetype))
+(incant-template awake ("cast to" codetype))
+(incant-template awake (phrase))
+(incant-template awake ("funk" codefunction))
+(incant-template awake ("dot" codemethod))
+(incant-template awake ("import" library))
+(incant-template awake ("include" library))
+(incant-template awake ("anno" annotation))
+(incant-template awake ("raise" exception))
+(incant-template awake ("except" exception))
+(incant-template awake (formatter pasted))
+(incant-template awake (formatter text))
 
 ;;; dictation
 
-(voxmacs-template dictation ("command mode"))
-(voxmacs-template dictation ("dictation mode"))
-(voxmacs-template dictation ("mixed mode"))
-(voxmacs-template dictation ("scratch that"))
-(voxmacs-template dictation (press keys))
-(voxmacs-template dictation (press mods))
-(voxmacs-template dictation ("capital"))
-(voxmacs-template dictation ("no cap"))
-(voxmacs-template dictation ("no space"))
-(voxmacs-template dictation ("capital that"))
-(voxmacs-template dictation ("no cap that"))
-(voxmacs-template dictation ("no space that"))
-(voxmacs-template dictation ("go" vertical small lineunit))
-(voxmacs-template dictation ("go" horizontal small textunit))
-(voxmacs-template dictation ("select" horizontal small textunit))
-(voxmacs-template dictation ("clear" horizontal small textunit))
-(voxmacs-template dictation ("go line start"))
-(voxmacs-template dictation ("go line end"))
-(voxmacs-template dictation ("scratch selection"))
-(voxmacs-template dictation ("select that"))
-(voxmacs-template dictation ("before that"))
-(voxmacs-template dictation ("spell that" (? formatter) letters))
-(voxmacs-template dictation ("format selection" formatter))
-(voxmacs-template dictation ("recent list"))
-(voxmacs-template dictation ("recent repeat" small))
-(voxmacs-template dictation ("recent copy" small))
-(voxmacs-template dictation ("copy to vocabulary"))
-(voxmacs-template dictation ("copy to vocabulary" "as" text) :plain ("as"))
-(voxmacs-template dictation ("copy to replacements" "as" text) :plain ("as"))
-(voxmacs-template dictation ("formatted" formatter text) :plain ("formatted"))
-(voxmacs-template dictation ("escape" text) :plain ("escape"))
-(voxmacs-template dictation (text))
+(incant-template dictation ("command mode"))
+(incant-template dictation ("dictation mode"))
+(incant-template dictation ("mixed mode"))
+(incant-template dictation ("scratch that"))
+(incant-template dictation (press keys))
+(incant-template dictation (press mods))
+(incant-template dictation ("capital"))
+(incant-template dictation ("no cap"))
+(incant-template dictation ("no space"))
+(incant-template dictation ("capital that"))
+(incant-template dictation ("no cap that"))
+(incant-template dictation ("no space that"))
+(incant-template dictation ("go" vertical small lineunit))
+(incant-template dictation ("go" horizontal small textunit))
+(incant-template dictation ("select" horizontal small textunit))
+(incant-template dictation ("clear" horizontal small textunit))
+(incant-template dictation ("go line start"))
+(incant-template dictation ("go line end"))
+(incant-template dictation ("scratch selection"))
+(incant-template dictation ("select that"))
+(incant-template dictation ("before that"))
+(incant-template dictation ("spell that" (? formatter) letters))
+(incant-template dictation ("format selection" formatter))
+(incant-template dictation ("recent list"))
+(incant-template dictation ("recent repeat" small))
+(incant-template dictation ("recent copy" small))
+(incant-template dictation ("copy to vocabulary"))
+(incant-template dictation ("copy to vocabulary" "as" text) :plain ("as"))
+(incant-template dictation ("copy to replacements" "as" text) :plain ("as"))
+(incant-template dictation ("formatted" formatter text) :plain ("formatted"))
+(incant-template dictation ("escape" text) :plain ("escape"))
+(incant-template dictation (text))
 
-(provide 'voxmacs-vocabulary)
-;;; voxmacs-vocabulary.el ends here
+(provide 'tome-vocabulary)
+;;; tome-vocabulary.el ends here

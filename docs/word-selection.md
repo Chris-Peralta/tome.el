@@ -1,6 +1,6 @@
 # How words are selected
 
-voxmacs recognizes whole commands against a fixed grammar, so a word is
+Tome recognizes whole commands against a fixed grammar, so a word is
 only as good as how often the recognizer hears it right. Words are picked
 by measurement, not by taste.
 
@@ -45,7 +45,7 @@ When choosing candidates:
 - A word that synthetic voices might mispronounce is checked on a real
   voice before it is dropped.
 - Every word that differs from Cursorless or Talon is listed in
-  [voxmacs-differences.md](voxmacs-differences.md).
+  [differences.md](differences.md).
 
 ## How to run it
 
@@ -107,13 +107,13 @@ go run ./cmd/bakeoff -commands ../tome -config "$(cat tools/bakeoff/chosen)" \
 
 ### 3. Rename
 
-1. Change the word in `tome/voxmacs-vocabulary.el`, run
+1. Change the word in `tome/tome-vocabulary.el`, run
    `tome/tools/phony-export.sh`, and add or update a case in
    `tome/grammar/conformance.json`.
 2. If the word names an action or command, rename its
-   `voxmacs-define-action` or `voxmacs-define-command` to the new words,
+   `tome-define-action` or `incant-define-command` to the new words,
    then run `tome/tools/docs.sh`.
-3. Update [voxmacs-differences.md](voxmacs-differences.md) when the word
+3. Update [differences.md](differences.md) when the word
    now differs from Cursorless or Talon, or no longer does.
 4. Regenerate the audio that says the word: `testaudio NAME-script` (or
    `go run ./tools/scripts NAME` in Tome, for a set without a sample) and
