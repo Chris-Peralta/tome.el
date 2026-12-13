@@ -10,8 +10,8 @@ import (
 	"strings"
 
 	"voxmacs/helper/base"
-	"voxmacs/helper/internal/grammar"
-	"voxmacs/helper/internal/testset"
+	"voxmacs/helper/grammar"
+	"voxmacs/helper/testset"
 )
 
 const freeWordsPerTemplate = 15

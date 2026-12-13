@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"voxmacs/helper/base"
-	"voxmacs/helper/internal/meanings"
-	"voxmacs/helper/internal/testset"
+	"voxmacs/helper/testset"
+	"voxmacs/helper/vocabulary"
 )
 
 const modesPerPhrase = 3
@@ -60,9 +60,9 @@ func writeModesScript() error {
 	}
 	r := rand.New(rand.NewSource(*seed))
 	pick := func(s []string) string { return s[r.Intn(len(s))] }
-	parsers := map[string]*meanings.Parser{}
+	parsers := map[string]*vocabulary.Parser{}
 	for _, v := range []string{"dictation", "mixed"} {
-		if parsers[v], err = meanings.NewParser(g, base.Default(), v); err != nil {
+		if parsers[v], err = vocabulary.NewParser(g, base.Default(), v); err != nil {
 			return err
 		}
 	}

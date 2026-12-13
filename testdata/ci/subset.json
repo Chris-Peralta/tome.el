@@ -1,0 +1,5 @@
+{
+  "sets": [{"set": "commands", "clips": 60}, {"set": "transfer", "clips": 15}, {"set": "lists", "clips": 15}],
+  "wake": {"set": "commands", "clips": 3},
+  "negative_seconds": 90
+}

@@ -3,17 +3,22 @@
 ## Committed here
 
 - `sets.json`: the generated command sets and what each covers.
-  `testaudio NAME-script` writes `NAME-script.json` (seed 20261107);
-  `testaudio NAME-tts` renders it under `external/sets/`. Scripts stay
-  as committed once measured.
+  Incant's `testaudio -commands ../tome NAME-script` writes
+  `NAME-script.json` (seed 20261107) for a set with a sample, and
+  `go run ./tools/scripts NAME`, from Tome's directory, for one without;
+  `testaudio NAME-tts` renders it under Incant's `testdata/external/sets/`.
+  Scripts stay as committed once measured.
+- `gates.json`: the gates the regression checks.
 - `sessions/`: hand-written end-to-end scenarios (steps, pinned hats,
   expected buffer and states) and their fixture text. `testaudio sessions`
   renders them to audio.
-- `ci/`: the small audio subset for CI (see below).
+- `ci/`: the small audio subset for CI (see below), what it was
+  measured with and its accuracy (`baseline.json`), and how `testaudio
+  subset` picks it (`subset.json`).
 
-## Downloaded (testdata/external, gitignored)
+## Downloaded (Incant's testdata/external, gitignored)
 
-`tools/fetch-testdata/fetch.sh` fetches these with pinned SHA-256 sums.
+Incant's `tools/fetch-testdata/fetch.sh` fetches these with pinned SHA-256 sums.
 
 | Source | Use | License |
 |---|---|---|

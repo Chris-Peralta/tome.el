@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 
 	"voxmacs/helper/base"
-	"voxmacs/helper/internal/meanings"
-	"voxmacs/helper/internal/testset"
+	"voxmacs/helper/testset"
+	"voxmacs/helper/vocabulary"
 )
 
 const familiesPerCommand = 3
@@ -26,7 +26,7 @@ func writeFamiliesScript() error {
 		return err
 	}
 	g.Slots["customcommand"] = names
-	parser, err := meanings.NewParser(g, base.Default(), "awake")
+	parser, err := vocabulary.NewParser(g, base.Default(), "awake")
 	if err != nil {
 		return err
 	}

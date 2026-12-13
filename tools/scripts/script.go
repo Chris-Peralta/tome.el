@@ -10,9 +10,8 @@ import (
 	"strings"
 
 	"voxmacs/helper/base"
-	"voxmacs/helper/internal/grammar"
-	"voxmacs/helper/internal/meanings"
-	"voxmacs/helper/internal/testset"
+	"voxmacs/helper/testset"
+	"voxmacs/helper/vocabulary"
 )
 
 const (
@@ -22,8 +21,8 @@ const (
 	drowses      = 16
 )
 
-func loadGrammar() (*grammar.File, error) {
-	return grammar.Load(filepath.Join(*commands, "grammar", "vocabulary.json"))
+func loadGrammar() (*vocabulary.File, error) {
+	return vocabulary.Load(filepath.Join(*commands, "grammar", "vocabulary.json"))
 }
 
 func writeScript() error {
@@ -289,9 +288,9 @@ func writeListsScript() error {
 		}
 		return strings.Join(items, " and ")
 	}
-	parsers := map[string]*meanings.Parser{}
+	parsers := map[string]*vocabulary.Parser{}
 	for _, v := range []string{"awake", "code"} {
-		if parsers[v], err = meanings.NewParser(g, base.Default(), v); err != nil {
+		if parsers[v], err = vocabulary.NewParser(g, base.Default(), v); err != nil {
 			return err
 		}
 	}
@@ -429,9 +428,9 @@ func writeScopesScript(name string, words []string, perWord int) error {
 		}
 		return strings.TrimSpace(mod + " " + mark(true))
 	}
-	parsers := map[string]*meanings.Parser{}
+	parsers := map[string]*vocabulary.Parser{}
 	for _, v := range []string{"awake", "code"} {
-		if parsers[v], err = meanings.NewParser(g, base.Default(), v); err != nil {
+		if parsers[v], err = vocabulary.NewParser(g, base.Default(), v); err != nil {
 			return err
 		}
 	}
@@ -474,7 +473,7 @@ func writeScopesScript(name string, words []string, perWord int) error {
 }
 
 // spokenNumber says n (0 to 99) as the grammar's small rule does.
-func spokenNumber(g *grammar.File, n int) string {
+func spokenNumber(g *vocabulary.File, n int) string {
 	byValue := map[int]string{}
 	for w, v := range g.Numbers {
 		byValue[v] = w
@@ -497,9 +496,9 @@ func writeCountsScript() error {
 	}
 	r := rand.New(rand.NewSource(*seed))
 	pick := func(s []string) string { return s[r.Intn(len(s))] }
-	parsers := map[string]*meanings.Parser{}
+	parsers := map[string]*vocabulary.Parser{}
 	for _, v := range []string{"awake", "code"} {
-		if parsers[v], err = meanings.NewParser(g, base.Default(), v); err != nil {
+		if parsers[v], err = vocabulary.NewParser(g, base.Default(), v); err != nil {
 			return err
 		}
 	}
@@ -631,7 +630,7 @@ func writeKeysScript() error {
 	}
 	r := rand.New(rand.NewSource(*seed))
 	pick := func(s []string) string { return s[r.Intn(len(s))] }
-	parser, err := meanings.NewParser(g, base.Default(), "awake")
+	parser, err := vocabulary.NewParser(g, base.Default(), "awake")
 	if err != nil {
 		return err
 	}

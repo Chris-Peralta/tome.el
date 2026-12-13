@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 
 	"voxmacs/helper/base"
-	"voxmacs/helper/internal/meanings"
-	"voxmacs/helper/internal/testset"
+	"voxmacs/helper/testset"
+	"voxmacs/helper/vocabulary"
 )
 
 // marks2Words are the marks Emacs keeps; marks2Neighbors the letters
@@ -28,7 +28,7 @@ func writeMarks2Script() error {
 	}
 	r := rand.New(rand.NewSource(*seed))
 	pick := func(s []string) string { return s[r.Intn(len(s))] }
-	parser, err := meanings.NewParser(g, base.Default(), "awake")
+	parser, err := vocabulary.NewParser(g, base.Default(), "awake")
 	if err != nil {
 		return err
 	}

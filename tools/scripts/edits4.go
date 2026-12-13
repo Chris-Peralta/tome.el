@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 
 	"voxmacs/helper/base"
-	"voxmacs/helper/internal/meanings"
-	"voxmacs/helper/internal/testset"
+	"voxmacs/helper/testset"
+	"voxmacs/helper/vocabulary"
 )
 
 const edits4PerPhrase = 6
@@ -37,7 +37,7 @@ func writeEdits4Script() error {
 	}
 	r := rand.New(rand.NewSource(*seed))
 	pick := func(s []string) string { return s[r.Intn(len(s))] }
-	parser, err := meanings.NewParser(g, base.Default(), "awake")
+	parser, err := vocabulary.NewParser(g, base.Default(), "awake")
 	if err != nil {
 		return err
 	}

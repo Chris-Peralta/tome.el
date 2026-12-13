@@ -10,9 +10,9 @@ import (
 	"strings"
 
 	"voxmacs/helper/base"
-	"voxmacs/helper/internal/grammar"
-	"voxmacs/helper/internal/meanings"
-	"voxmacs/helper/internal/testset"
+	"voxmacs/helper/grammar"
+	"voxmacs/helper/testset"
+	"voxmacs/helper/vocabulary"
 )
 
 const chainsSize = 300
@@ -33,7 +33,7 @@ func writeChainsScript() error {
 	if !m.Chained() {
 		return fmt.Errorf("chains script: the awake vocabulary does not chain")
 	}
-	parser, err := meanings.NewParser(g, base.Default(), "awake")
+	parser, err := vocabulary.NewParser(g, base.Default(), "awake")
 	if err != nil {
 		return err
 	}

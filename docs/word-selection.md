@@ -64,12 +64,12 @@ entries to measure, then write and render it:
 ```
 
 ```sh
-go run ./cmd/testaudio edits7-script
-go run ./cmd/testaudio edits7-tts
-go run ./cmd/bakeoff -config "$(cat tools/bakeoff/chosen)" \
+go run ./cmd/testaudio -commands ../tome edits7-script
+go run ./cmd/testaudio -commands ../tome edits7-tts
+go run ./cmd/bakeoff -commands ../tome -config "$(cat tools/bakeoff/chosen)" \
   -set edits7-tts -conditions clean,reverb,snr20 -tag edits7 \
-  -slots ../tome/testdata/mode-words.json -emacs-commands ../tome/testdata/emacs-commands.txt
-go run ./cmd/bakeoff -report-tag edits7 report
+  -slots ../tome/testdata/mode-words.json -fill emacs=../tome/testdata/emacs-commands.txt
+go run ./cmd/bakeoff -commands ../tome -report-tag edits7 report
 ```
 
 The report prints accuracy per set and condition, and the summary JSON
@@ -89,18 +89,18 @@ Keep candidate rounds out of the repo, in a scratch directory:
 3. Render it and run it against the scratch grammar:
 
 ```sh
-go run ./cmd/testaudio -script SCRATCH/cands.json -set cands-tts render
-go run ./cmd/bakeoff -config "$(cat tools/bakeoff/chosen)" \
+go run ./cmd/testaudio -commands ../tome -script SCRATCH/cands.json -set cands-tts render
+go run ./cmd/bakeoff -commands ../tome -config "$(cat tools/bakeoff/chosen)" \
   -grammar SCRATCH/vocabulary.json -set cands-tts \
   -conditions clean,reverb,snr20 -tag cands \
-  -slots ../tome/testdata/mode-words.json -emacs-commands ../tome/testdata/emacs-commands.txt
+  -slots ../tome/testdata/mode-words.json -fill emacs=../tome/testdata/emacs-commands.txt
 ```
 
 Screen false commands with the new words on negatives (minutes, the
 same clips every run):
 
 ```sh
-go run ./cmd/bakeoff -config "$(cat tools/bakeoff/chosen)" \
+go run ./cmd/bakeoff -commands ../tome -config "$(cat tools/bakeoff/chosen)" \
   -grammar SCRATCH/vocabulary.json -set negatives -asleep none -sample 0.25 \
   -tag neg-cands -slots ../tome/testdata/mode-words.json
 ```
@@ -115,8 +115,9 @@ go run ./cmd/bakeoff -config "$(cat tools/bakeoff/chosen)" \
    then run `tome/tools/docs.sh`.
 3. Update [voxmacs-differences.md](voxmacs-differences.md) when the word
    now differs from Cursorless or Talon, or no longer does.
-4. Regenerate the audio that says the word: `testaudio NAME-script` and
+4. Regenerate the audio that says the word: `testaudio NAME-script` (or
+   `go run ./tools/scripts NAME` in Tome, for a set without a sample) and
    `NAME-tts` for each affected set, then `spliced`, `sessions` and
    `subset`.
-5. Run `incant/tools/regression.sh --update`, then `tools/check.sh` on an idle
-   machine.
+5. Run `incant/tools/regression.sh tome --update`, then `tools/check.sh` on
+   an idle machine.
