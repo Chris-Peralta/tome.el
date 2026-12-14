@@ -223,7 +223,7 @@ See [docs/differences.md](docs/differences.md).
 Everything happens in Emacs (30+): no clone, build or shell commands.
 hatty, cursorfree, multiple-cursors and phony (4.2.0 or later) come from
 [MELPA](https://melpa.org/#/getting-started), so add it to your archives
-first.
+and run `M-x package-refresh-contents` first.
 
 1. Install incant.el and Tome with your package manager. Installed,
    Tome loads with incant.el.
@@ -239,17 +239,21 @@ first.
    (elpaca (tome :host github :repo "Chris-Peralta/tome.el" :files ("*.el" "tome-tutorial.*")))
 
    ;; use-package with :vc (Emacs 30+)
-   (use-package incant :vc (:url "https://github.com/Chris-Peralta/incant.el"))
-   (use-package tome :vc (:url "https://github.com/Chris-Peralta/tome.el"))
+   (use-package incant :vc (:url "https://github.com/Chris-Peralta/incant.el" :rev :newest))
+   (use-package tome :vc (:url "https://github.com/Chris-Peralta/tome.el" :rev :newest))
 
    ;; package-vc
    (package-vc-install "https://github.com/Chris-Peralta/incant.el")
    (package-vc-install "https://github.com/Chris-Peralta/tome.el")
    ```
 
+   `:rev :newest` installs the latest commit. Without it, use-package
+   installs the last commit that changed the version, which predates
+   the packages' current names and does not load.
+
 2. `M-x incant-install-helper` downloads Incant and its models
    (incant.el's README says what it checks), and approves this Emacs. It
-   asks whether to add the optional dictation model (470 MB, 1 GB of
+   asks whether to add the optional dictation model (480 MB, 1 GB of
    memory).
 
 3. `M-x tome-tutorial`.
