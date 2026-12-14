@@ -7,3 +7,4 @@
 
 # Dependencies tools/deps.sh, tools/incant-el.sh and tools/incant-source.sh fetch
 /.deps/
+scripts
