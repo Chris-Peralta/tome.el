@@ -58,19 +58,6 @@ end
 
 (defconst tome-test--html "<ul>\n  <li class=\"x\">alpha</li>\n  <li>bravo<br/></li>\n</ul>\n")
 
-(ert-deftest tome-elements-and-tags ()
-  (tome-test-in-mode #'html-mode tome-test--html "alpha"
-    (should (eq (incant-awake-vocabulary) 'awake))
-    (should (equal (tome-test-taken "take element") '("<li class=\"x\">alpha</li>")))
-    (should (equal (tome-test-taken "take start tag") '("<li class=\"x\">")))
-    (should (equal (tome-test-taken "take end tag") '("</li>")))
-    (should (equal (tome-test-taken "take every element") '("<li class=\"x\">alpha</li>" "<li>bravo<br/></li>")))
-    (should (string-prefix-p "<ul>" (car (tome-test-taken "take grand element"))))
-    (should (equal (tome-test-buffer-after "chuck tags")
-                   "<ul>\n  alpha\n  <li>bravo<br/></li>\n</ul>\n"))))
-
-;;;; Cells, paint, trim
-
 (ert-deftest tome-notebook-cells ()
   (tome-test-in-mode #'python-mode "x = 1\n# %%\nalpha = 2\n\n# %% second\nbravo = 3\n" "alpha"
     (should (equal (tome-test-taken "take code cell") '("# %%\nalpha = 2")))
@@ -96,16 +83,6 @@ end
 
 ;;;; Code in another language
 
-(ert-deftest tome-org-source-blocks-use-their-language ()
-  (skip-unless (treesit-language-available-p 'python))
-  (tome-test-in-mode #'org-mode "* Notes\nalpha\n#+begin_src python\ndef put(item):\n    return item\n#+end_src\n" "return"
-    (should (eq (incant-awake-vocabulary) 'code))
-    (should (equal (tome-test-taken "take funk") '("def put(item):\n    return item")))
-    (should (equal (tome-test-taken "take funk name") '("put")))
-    (should (equal (tome-test-taken "take every identifier") '("put" "item" "item")))
-    (goto-char (point-min))
-    (should (equal (tome-test-taken "take funk") (list (point))))))
-
 (ert-deftest tome-org-source-blocks-follow-org-src-lang-modes ()
   (skip-unless (treesit-language-available-p 'python))
   (let ((org-src-lang-modes '(("snake" . python) ("lispy" . emacs-lisp))))
@@ -113,38 +90,6 @@ end
       (should (equal (tome-test-taken "take funk name") '("put"))))
     (tome-test-in-mode #'org-mode "#+begin_src lispy\n(defun put (item) item)\n#+end_src\n" "item)"
       (should (equal (tome-test-taken "take funk") '("(defun put (item) item)"))))))
-
-(ert-deftest tome-force-language ()
-  (tome-test-at "def put(item):\n    return item\n" "return"
-    (should (eq (incant-awake-vocabulary) 'awake))
-    (tome-test-from-timer "force python")
-    (should (eq (incant-awake-vocabulary) 'code))
-    (should (equal (tome-test-taken "take funk") '("def put(item):\n    return item")))
-    (tome-test-from-timer "clear language mode")
-    (should (eq (incant-awake-vocabulary) 'awake))))
-
-(ert-deftest tome-code-vocabulary-when-any-window-shows-code ()
-  (tome-test-at "plain text\n" "text"
-    (let ((code (generate-new-buffer "*tome-code-test*")))
-      (unwind-protect
-          (progn
-            (with-current-buffer code (emacs-lisp-mode))
-            (should (eq (incant-awake-vocabulary) 'awake))
-            (set-window-buffer (split-window) code)
-            (should (eq (incant-awake-vocabulary) 'code))
-            (should (equal (incant-parse "take funk" (incant-awake-vocabulary))
-                           '(:action "take" :modifiers ((:type "containing" :scope "funk")) :mark "this"))))
-        (kill-buffer code)))))
-
-(ert-deftest tome-another-windows-own-vocabulary-stays-its-own ()
-  (tome-test-at "plain text\n" "text"
-    (let ((side (generate-new-buffer "*tome-dictation-test*")))
-      (unwind-protect
-          (progn
-            (with-current-buffer side (setq-local incant-vocabulary 'dictation))
-            (set-window-buffer (split-window) side)
-            (should (eq (incant-awake-vocabulary) 'awake)))
-        (kill-buffer side)))))
 
 (ert-deftest tome-attribute-with-tree-sitter ()
   (tome-test-python "x = obj.attr + 1\n" "attr"
@@ -159,26 +104,3 @@ end
 
 (defconst tome-test--markdown
   "# One\n\nSome \"quoted\" text.\n\n```python\n# not a heading\ndef put(item):\n    return item\n```\n\n## Sub\n\nmore\n")
-
-(ert-deftest tome-markdown-prose-is-not-code ()
-  (skip-unless (tome-test-markdown-p))
-  (tome-test-in-mode #'markdown-ts-mode "# Notes\n\nSome \"quoted\" text.\n" "quoted"
-    (should (eq (incant-awake-vocabulary) 'awake))
-    (should (equal (tome-test-taken "take string") '("\"quoted\"")))))
-
-(ert-deftest tome-markdown-sections-and-code-blocks ()
-  (skip-unless (and (tome-test-markdown-p) (treesit-language-available-p 'python)))
-  (tome-test-in-mode #'markdown-ts-mode tome-test--markdown "return"
-    (font-lock-ensure)
-    (should (eq (incant-awake-vocabulary) 'code))
-    (should (equal (tome-test-taken "take funk") '("def put(item):\n    return item")))
-    (should (equal (tome-test-taken "take funk name") '("put")))
-    (should (string-prefix-p "# One" (car (tome-test-taken "take section")))))
-  (tome-test-in-mode #'markdown-ts-mode tome-test--markdown "quoted"
-    (font-lock-ensure)
-    (should (equal (tome-test-taken "take string") '("\"quoted\"")))
-    (should (equal (tome-test-taken "take every section") (list (string-trim-right tome-test--markdown))))
-    (goto-char (point-max))
-    (should (equal (tome-test-taken "take section") '("## Sub\n\nmore")))))
-
-;;; tome-markup-test.el ends here

@@ -13,9 +13,9 @@
 
 (defun tome-test--shipped (registry)
   "REGISTRY's entries in definition order, without those defined at runtime."
-  (let ((custom (append (alist-get 'custom-actions incant--tables)
-                        (mapcan (lambda (c) (copy-sequence (alist-get (car c) incant--tables)))
-                                incant--command-conditions))))
+  (let ((custom (append (alist-get 'custom-actions tome--tables)
+                        (mapcan (lambda (c) (copy-sequence (alist-get (car c) tome--tables)))
+                                tome--command-conditions))))
     (seq-remove (lambda (e) (member (car e) custom)) (reverse registry))))
 
 (defun tome-test--md (text)
@@ -31,7 +31,7 @@
                (pcase-let ((`(,label ,theirs ,ours) (plist-get props :cursorless)))
                  (format "| %s | %s | %s |\n" (or label name) theirs ours)))
              (seq-filter (lambda (e) (plist-get (cdr e) :cursorless))
-                         (append (tome-test--shipped incant--actions) (tome-test--shipped incant--commands)))
+                         (append (tome-test--shipped tome--actions) (tome-test--shipped tome--commands)))
              ""))
 
 (defun tome-test--cheat-sheet ()
@@ -53,9 +53,9 @@
             "Emacs command, `tome-say-` and its words with hyphens: M-x runs an\n"
             "action on the selection or the cursor.\n\n"
             "## Actions\n\n"
-            (funcall table 'incant--actions)
+            (funcall table 'tome--actions)
             "\n## Commands\n\n"
-            (funcall table 'incant--commands))))
+            (funcall table 'tome--commands))))
 
 (defun tome-test--file (name)
   (with-temp-buffer
@@ -79,18 +79,6 @@
     (should (equal differences (tome-test--with-rows differences))))
   (should (equal (tome-test--file "commands.md") (tome-test--cheat-sheet))))
 
-(ert-deftest tome-help-lists-what-to-say-as-renamed ()
-  (let ((incant-spoken-forms '(("chuck" . "remove"))))
-    (unwind-protect
-        (progn
-          (customize-set-variable 'tome-custom-commands '(("shout here" vc-next-action)))
-          (save-window-excursion (tome-help))
-          (with-current-buffer "*tome help*"
-            (should (string-search "remove <target>" (buffer-string)))
-            (should-not (string-search "chuck <target>" (buffer-string)))
-            (should (string-search "shout here\n      tome-say-shout-here  Call `vc-next-action'." (buffer-string)))))
-      (customize-set-variable 'tome-custom-commands nil))))
-
 (ert-deftest tome-help-search-lists-the-sayings-with-the-words ()
   (tome-test-with-buffer "" nil
     (save-window-excursion
@@ -98,17 +86,6 @@
       (with-current-buffer "*tome help*"
         (should (string-search "scratch that" (buffer-string)))
         (should-not (string-search "chuck <target>" (buffer-string)))))))
-
-(ert-deftest tome-help-lists-say-each-word-and-what-it-stands-for ()
-  (let ((incant-spoken-forms '(("air" . "alpha"))))
-    (tome-test-with-buffer "" nil
-      (save-window-excursion
-        (tome-test-from-timer "help alphabet")
-        (with-current-buffer "*tome help*"
-          (should (string-match-p "^  alpha +a$" (buffer-string))))
-        (tome-test-from-timer "help formatters")
-        (with-current-buffer "*tome help*"
-          (should (string-match-p "^  snake +hello_world$" (buffer-string))))))))
 
 (ert-deftest tome-help-names-the-language-only-for-code-words ()
   (tome-test-with-buffer "x = 1\n" nil
@@ -161,41 +138,5 @@
       (let ((this-command 'other-window)) (tome-help-suggest))
       (let ((this-command 'forward-char)) (tome-help-suggest)))
     (should (equal messages '("tome: say \"split next\" for other-window")))))
-
-(defmacro tome-test-with-mode (&rest body)
-  (declare (indent 0))
-  `(progn (incant-mode 1)
-          (unwind-protect (save-window-excursion ,@body) (incant-mode -1))))
-
-(ert-deftest tome-describe-function-says-how-to-call-it ()
-  (let ((incant-spoken-forms '(("run" . "launch"))))
-    (unwind-protect
-        (tome-test-with-mode
-          (customize-set-variable 'tome-custom-commands '(("shout here" vc-next-action)))
-          (describe-function 'vc-next-action)
-          (with-current-buffer (help-buffer)
-            (should (string-search "Say: \"shout here\", \"launch vc next action\"" (buffer-string))))
-          (describe-function 'tome-say-chuck)
-          (with-current-buffer (help-buffer)
-            (should (string-search "Say: \"chuck <target>\"" (buffer-string))))
-          (describe-function 'car)
-          (with-current-buffer (help-buffer)
-            (should-not (string-search "Say:" (buffer-string)))))
-      (customize-set-variable 'tome-custom-commands nil))))
-
-(ert-deftest tome-state-shows-without-minor-mode-lighters ()
-  (let ((shown (lambda () (string-search "incant-mode" (format "%S" mode-line-misc-info)))))
-    (tome-test-with-mode
-      (should (funcall shown))
-      (should-not (cadr (assq (quote incant-mode) minor-mode-alist))))
-    (should-not (funcall shown))))
-
-(ert-deftest tome-run-command-completes-what-can-be-said ()
-  (let* ((offered nil)
-         (completing-read-function (lambda (_prompt table &rest _) (setq offered (all-completions "" table)) "")))
-    (cl-letf (((symbol-function 'incant--say-later) #'ignore))
-      (call-interactively #'incant-run-command))
-    (should (member "chuck <target>" offered))
-    (should (member "split right" offered))))
 
 (provide 'tome-docs-test)

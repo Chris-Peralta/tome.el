@@ -17,7 +17,7 @@
 (require 'tome-words)
 
 (defun tome-modifiers-apply (modifiers targets)
-  "TARGETS changed by MODIFIERS, plists from `incant-parse-command'.
+  "TARGETS changed by MODIFIERS, plists from `tome-reader-read'.
 \"head\" and \"tail\" followed by more modifiers extend each target
 through the start or end of what those modifiers make of it, as in
 Cursorless: \"head funk air\" runs from the function's start to air."

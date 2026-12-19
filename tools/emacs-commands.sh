@@ -14,8 +14,8 @@ echo "$(grep -vc '^#' testdata/emacs-commands.txt) command names"
 "${emacs[@]}" \
   --eval '(progn (require (quote tome)) (mapc (quote require) (quote (smerge-mode outline xref)))
             (princ (format "# %s\n" emacs-version))
-            (pcase-dolist (`(,_ ,spoken ,prefix ,map) incant--families)
-              (dolist (e (incant-family-entries spoken prefix map))
+            (pcase-dolist (`(,_ ,spoken ,prefix ,map) tome--families)
+              (dolist (e (tome-family-entries spoken prefix map))
                 (princ (concat (car e) "\n")))))' > testdata/family-commands.txt
 echo "$(grep -vc '^#' testdata/family-commands.txt) family commands"
 # The words of the shipped tables heard only in a mode (the debugger, the
@@ -24,7 +24,7 @@ echo "$(grep -vc '^#' testdata/family-commands.txt) family commands"
 # the bake-off's -slots.
 "${emacs[@]}" \
   --eval '(progn (require (quote tome))
-            (let ((slots (incant--row-slot-words (incant--conditional-words (lambda (_ _) t)))))
+            (let ((slots (tome--row-slot-words (tome--conditional-words (lambda (_ _) t)))))
               (push (cons "snippet" (seq-union (list "for" "if" "while" "class" "def" "try" "main" "import")
                                                 (tome-code-words :snippets)))
                     slots)

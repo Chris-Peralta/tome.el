@@ -4,9 +4,32 @@
 ;; session JSON), INCANT_INPUT (file or mic), INCANT_HELPER_ARGS (extra
 ;; helper arguments), and for mic input INCANT_SINK (the null sink to
 ;; play into).
+;; With TOME_LEYLINE naming a leyline checkout, Tome runs with leyline,
+;; configured by the snippet Tome's README gives.
 ;; Prints one JSON result line and exits 0 on success.
 
+(require 'incant-mode)
 (require 'tome)
+(setq incant-command-set 'tome)
+
+(defun e2e--readme-leyline ()
+  "The Elisp of the README's leyline section, but its install line."
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "../README.md" (file-name-directory load-file-name)))
+    (re-search-forward "^### leyline")
+    (re-search-forward "^```elisp\n")
+    (let ((start (point)))
+      (re-search-forward "^```")
+      (car (read-from-string
+            (concat "(progn "
+                    (replace-regexp-in-string "^(use-package.*$" ""
+                                              (buffer-substring start (match-beginning 0)))
+                    ")"))))))
+
+(when-let* ((leyline (getenv "TOME_LEYLINE")))
+  (add-to-list 'load-path leyline)
+  (require 'leyline)
+  (eval (e2e--readme-leyline) t))
 
 (defun e2e--env (name) (or (getenv name) (error "%s not set" name)))
 

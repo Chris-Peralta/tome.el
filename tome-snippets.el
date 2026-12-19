@@ -80,7 +80,7 @@ and :make takes text and starts a new snippet holding it."
              (yas-expand-snippet template)))
           (t (tome-code-expand template text)))))
 
-(incant-define-slot "snippet"
+(tome-define-slot "snippet"
   :words (lambda () (seq-union (tome-snippets--call :names) (tome-code-words :snippets))))
 
 (provide 'tome-snippets)

@@ -4,7 +4,7 @@
 (require 'tome)
 
 (defun tome-test--slot (name)
-  (copy-sequence (incant-grammar--get 'slots (intern name))))
+  (copy-sequence (tome-vocabulary-get 'slots (intern name))))
 
 (defun tome-test--meant (kind)
   "The names the vocabulary gives the actions, or with KIND `commands'
@@ -12,30 +12,33 @@ the commands, its {literals} among them, with the drop phrase, the
 sleep words and \"wake\" for the wake phrase."
   (delete-dups
    (if (eq kind 'actions)
-       (mapcan (lambda (slot) (tome-test--slot slot)) (incant-grammar--get 'meanings 'actions))
-     (append (list "wake" (incant-grammar--get 'drop) (incant-grammar--get 'sleep))
+       (mapcan (lambda (slot) (tome-test--slot slot)) (tome-vocabulary-get 'meanings 'actions))
+     (append (list "wake" (tome-vocabulary-get 'drop) (tome-vocabulary-get 'sleep))
              (mapcan (lambda (m)
                        (if (string-empty-p (cdr m)) (tome-test--slot (symbol-name (car m))) (list (cdr m))))
-                     (incant-grammar--get 'meanings 'commands))
+                     (tome-vocabulary-get 'meanings 'commands))
              (mapcan (lambda (v)
                        (mapcan (lambda (tm)
-                                 (mapcan (lambda (tok) (and (string-prefix-p "{" tok) (list (substring tok 1 -1))))
-                                         (incant-grammar--tokenize tm)))
+                                 (let ((start 0) literals)
+                                   (while (string-match "{\\([^}]*\\)}" tm start)
+                                     (setq start (match-end 0))
+                                     (push (tome-normalize (match-string 1 tm)) literals))
+                                   (nreverse literals)))
                                (cdr v)))
-                     (incant-grammar--get 'templates))))))
+                     (tome-vocabulary-get 'templates))))))
 
 (defun tome-test--defined (registry)
   "Names in REGISTRY, but those of tables whose words are runtime slots':
 a user's, and those heard only in a mode."
   (seq-difference (mapcar #'car registry)
-                  (mapcan (lambda (table) (copy-sequence (alist-get (car table) incant--tables)))
-                          (append incant--command-conditions incant--action-conditions))))
+                  (mapcan (lambda (table) (copy-sequence (alist-get (car table) tome--tables)))
+                          (append tome--command-conditions tome--action-conditions))))
 
 (ert-deftest tome-every-action-and-command-word-has-a-definition ()
   (should (equal (sort (tome-test--meant 'actions) #'string<)
-                 (sort (tome-test--defined incant--actions) #'string<)))
+                 (sort (tome-test--defined tome--actions) #'string<)))
   (should (equal (sort (tome-test--meant 'commands) #'string<)
-                 (sort (tome-test--defined incant--commands) #'string<))))
+                 (sort (tome-test--defined tome--commands) #'string<))))
 
 (ert-deftest tome-every-scope-word-has-a-definition ()
   (dolist (scope (append (tome-test--slot "scope") (tome-test--slot "codescope") '("glyph")))

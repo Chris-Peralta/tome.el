@@ -5,13 +5,13 @@
 ;;; Commentary:
 
 ;; The vocabulary's slots whose words Emacs gives at runtime, each one
-;; `incant-define-slot': Emacs's command names, the words of Lisp
+;; `tome-define-slot': Emacs's command names, the words of Lisp
 ;; tables, custom scopes and marks, and the rows and families heard.
 ;; Also the vocabulary a buffer of code is heard with.
 
 ;;; Code:
 
-(require 'incant-grammar)
+(require 'tome-registry)
 (require 'tome-words)
 (require 'tome-act)
 (require 'tome-commands)
@@ -22,11 +22,11 @@
 (require 'tome-languages)
 (require 'tome-targets)
 
-(incant-define-slot "emacs" :words (lambda () (tome-commands-ensure) tome-commands--words))
+(tome-define-slot "emacs" :words (lambda () (tome-commands-ensure) tome-commands--words))
 
 (defun tome--plurals-of (slot)
   "The plural words of the scopes in the vocabulary's SLOT."
-  (let ((scopes (incant-grammar--get 'slots (intern slot))))
+  (let ((scopes (tome-vocabulary-get 'slots (intern slot))))
     (mapcan (pcase-lambda (`(,plural . ,scope)) (and (member scope scopes) (list plural)))
             tome-words-plurals)))
 
@@ -62,24 +62,21 @@
 giving them.")
 
 (pcase-dolist (`(,slot . ,words) tome--table-slots)
-  (incant-define-slot slot :words words))
+  (tome-define-slot slot :words words))
 
-(incant-define-slot "customscope" :words #'tome-scopes-custom-words)
-(incant-define-slot "customplural" :words #'tome-scopes-custom-plurals)
-(incant-define-slot "custommark" :words #'tome-custom-marks)
+(tome-define-slot "customscope" :words #'tome-scopes-custom-words)
+(tome-define-slot "customplural" :words #'tome-scopes-custom-plurals)
+(tome-define-slot "custommark" :words #'tome-custom-marks)
 
-(incant-define-slot "customcommand" :rows 'commands)
-(incant-define-slot "customcount" :rows 'counts)
-(incant-define-slot "customaction" :rows 'actions)
+(tome-define-slot "customcommand" :rows 'commands)
+(tome-define-slot "customcount" :rows 'counts)
+(tome-define-slot "customaction" :rows 'actions)
 
 (defun tome--code-vocabulary ()
   "`code' in programming modes, wherever a tree-sitter parser for code
 runs, under a forced language and in Org and Markdown buffers with code
 blocks."
   (and (or (derived-mode-p 'prog-mode) (tome-scopes--treesit-p) (tome-languages-code-p)) 'code))
-
-(add-hook 'incant-vocabulary-functions #'tome--code-vocabulary)
-(add-to-list 'incant-mixed-vocabularies '(code . mixed-code))
 
 (provide 'tome-slots)
 ;;; tome-slots.el ends here

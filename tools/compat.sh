@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Tome against the Incant it is checked against: every ERT test, each
-# typed word parsed by that Incant and checked against the record,
-# test/parses.eld (with -record, writes the record instead); Incant
+# Tome against incant.el and the Incant it is checked against: every
+# ERT test, those of test/incant too, each phrase run through incant.el,
+# each typed word parsed by that Incant and checked against the records,
+# test/incant/parses.eld and the commands incant.el handed Tome,
+# test/commands.eld (with -record, writes the records instead); Incant
 # accepts the grammar Emacs sends, which is the one the vocabulary file
 # gives the measurement tools, and parses each conformance case to what
 # it says. Tome's script writers build against Incant's Go packages,
@@ -10,9 +12,19 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 INCANT_ERT=check
 [ "${1:-}" = -record ] && INCANT_ERT=record
-export INCANT_ERT
+TOME_ERT=$INCANT_ERT
+export INCANT_ERT TOME_ERT
 tools/deps.sh
-incantel=$(tools/incant-el.sh)
+incantel=$(cd "${INCANT_EL_SOURCE:?set INCANT_EL_SOURCE to an incant.el checkout}" && pwd)
+"$incantel/tools/deps.sh"
+for dep in phony.el simulacrum.el; do
+  if [ "$(git -C ".deps/$dep" rev-parse HEAD)" != "$(git -C "$incantel/.deps/$dep" rev-parse HEAD)" ]; then
+    echo "compat: Tome and $incantel pin $dep differently" >&2
+    exit 1
+  fi
+done
+TOME_INCANT_EL=$incantel
+export TOME_INCANT_EL
 incant=$("$incantel/tools/incant-bin.sh")
 INCANT_PROGRAM=$incant
 export INCANT_PROGRAM
@@ -21,7 +33,7 @@ export INCANT_CONFIG_DIR
 tmp=$(mktemp -d)
 sent=$tmp/sent.json
 trap 'rm -rf "$tmp" "$INCANT_CONFIG_DIR"' EXIT
-loads=(); for f in test/*-test.el; do loads+=(-l "$f"); done
+loads=(-l test/incant/tome-incant.el); for f in test/*-test.el test/incant/*-test.el; do loads+=(-l "$f"); done
 tools/emacs.sh "${loads[@]}" -f ert-run-tests-batch-and-exit 2>&1 | grep -Ev '^   passed'
 tools/emacs-grammars.sh "$sent"
 "$incant" conformance -sent "$sent" grammar/vocabulary.json grammar/conformance.json

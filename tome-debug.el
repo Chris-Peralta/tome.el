@@ -119,7 +119,7 @@ prefix argument, or refuse."
       (gdb-display-breakpoints-buffer)
     (tome--gud-say "info breakpoints" "break")))
 
-(incant-define-commands
+(tome-define-commands
  'debugger '(("step in" tome-debug-step-into :count t)
              ("step over" tome-debug-step-over :count t)
              ("step out" tome-debug-step-out)

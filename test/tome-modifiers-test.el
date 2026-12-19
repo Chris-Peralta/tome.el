@@ -261,12 +261,3 @@
     (should (equal (tome-test-taken "take string") '("\"s\"")))
     (goto-char (1+ (string-search "note" (buffer-string))))
     (should (equal (tome-test-taken "take comment") '(";; note")))))
-
-(ert-deftest tome-code-vocabulary-follows-the-parser ()
-  (skip-unless (and (fboundp 'treesit-language-available-p) (treesit-language-available-p 'python)))
-  (tome-test-with-buffer "x = [1, 2]\n" nil
-    (text-mode)
-    (treesit-parser-create 'python)
-    (should (eq (incant-buffer-vocabulary) 'code))))
-
-;;; tome-modifiers-test.el ends here

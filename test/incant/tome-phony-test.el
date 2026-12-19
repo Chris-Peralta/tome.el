@@ -109,25 +109,30 @@
       (insert last)))
   "The user's phony rules of `tome-test-with-user-rules'.")
 
+(defmacro tome-test-with-rule (rule name &rest body)
+  "Run BODY with RULE, a `tome-rule' form defining NAME, defined while
+incant.el hears Tome, then remove it."
+  (declare (indent 2))
+  `(let ((tracked (incant-compat-track-order t)))
+     (unwind-protect
+         (progn (eval ',rule t) ,@body)
+       (phony-remove-rule ',name)
+       (setq tome-define--rules (assq-delete-all ',name tome-define--rules))
+       (incant-compat-track-order tracked))))
+
 (ert-deftest tome-vocabulary-rule-with-nested-alternatives ()
-  "An incant.el rule's nested alternatives become a rule of their own."
-  (unwind-protect
-      (progn
-        (eval '(incant-rule test-nested (awake) ("pick" (| "up" ("down" "low")))) t)
-        (let* ((rules (alist-get 'awake (alist-get 'rules (incant-phony-vocabulary (incant-compat-grammar)))))
-               (alternatives (cdr (assoc "test-nested" rules))))
-          (should (equal (length alternatives) 1))
-          (should (string-match "\\`pick <\\([^>]+\\)>\\'" (aref alternatives 0)))
-          (should (equal (cdr (assoc (match-string 1 (aref alternatives 0)) rules)) ["up" "down low"]))))
-    (phony-remove-rule 'tome-test-nested)))
+  "A rule's nested alternatives become a rule of their own."
+  (tome-test-with-rule (tome-rule test-nested (awake) ("pick" (| "up" ("down" "low")))) tome-test-nested
+    (let* ((rules (alist-get 'awake (alist-get 'rules (incant-phony-vocabulary (incant-compat-grammar)))))
+           (alternatives (cdr (assoc "test-nested" rules))))
+      (should (equal (length alternatives) 1))
+      (should (string-match "\\`pick <\\([^>]+\\)>\\'" (aref alternatives 0)))
+      (should (equal (cdr (assoc (match-string 1 (aref alternatives 0)) rules)) ["up" "down low"])))))
 
 (ert-deftest tome-vocabulary-refuses-alternatives-named-alike ()
-  (unwind-protect
-      (progn
-        (eval '(incant-rule test-clash (awake) ("pick" (| "up" "down") (| "left" "right"))) t)
-        (cl-letf (((symbol-function 'incant-phony--rule-name) (lambda (prefix _) (concat prefix "same"))))
-          (should-error (incant-phony-vocabulary (incant-compat-grammar)))))
-    (phony-remove-rule 'tome-test-clash)))
+  (tome-test-with-rule (tome-rule test-clash (awake) ("pick" (| "up" "down") (| "left" "right"))) tome-test-clash
+    (cl-letf (((symbol-function 'incant-phony--rule-name) (lambda (prefix _) (concat prefix "same"))))
+      (should-error (incant-phony-vocabulary (incant-compat-grammar))))))
 
 (ert-deftest tome-vocabulary-slot-has-its-dictionarys-words ()
   (let ((defined (phony-dictionary-alist 'tome-action)))
@@ -176,12 +181,12 @@ phony and its other engines parse it."
   (unwind-protect
       (let ((inhibit-message t)
             (kind (lambda () (assoc "kind" (alist-get 'dictation (alist-get 'rules (incant-phony-vocabulary (incant-phony-grammar))))))))
-        (eval '(incant-rule kind (dictation) :role "scope" :versioned t :module tome-test-module scope) t)
-        (should-not (funcall kind))
-        (phony-enable-module 'tome-test-module)
-        (should (equal (funcall kind) '("kind" . ["<scope>"]))))
-    (let ((inhibit-message t)) (phony-disable-module 'tome-test-module))
-    (phony-remove-rule 'tome-kind@dictation)))
+        (tome-test-with-rule (tome-rule kind (dictation) :role "scope" :versioned t :module tome-test-module scope)
+            tome-kind@dictation
+          (should-not (funcall kind))
+          (phony-enable-module 'tome-test-module)
+          (should (equal (funcall kind) '("kind" . ["<scope>"])))))
+    (let ((inhibit-message t)) (phony-disable-module 'tome-test-module))))
 
 (defmacro tome-test-with-user-rules (&rest body)
   "Run BODY with `tome-test-user-rules' given to the incant.el engine,
@@ -274,8 +279,8 @@ their order noted as while incant.el is phony's engine."
 (ert-deftest tome-user-phony-rule-only-runs-awake ()
   (tome-test-with-user-rules
     (with-temp-buffer
-      (should-not (incant-parse "greet sue ellen" 'asleep))
-      (should (equal (incant-parse "greet sue ellen" 'dictation)
+      (should-not (tome-test-parse "greet sue ellen" 'asleep))
+      (should (equal (tome-test-parse "greet sue ellen" 'dictation)
                      '(:command "prose" :text "greet sue ellen")))
       (should (equal (buffer-string) "")))))
 
@@ -332,7 +337,7 @@ their order noted as while incant.el is phony's engine."
           (incant-grammar--refresh-user grammar)
           (should-not (seq-some (lambda (tm) (string-prefix-p "loop" tm))
                                 (tome-test-sent-templates 'awake)))
-          (should (equal (plist-get (incant-parse "chuck air" 'awake) :action) "chuck"))
+          (should (equal (plist-get (tome-test-parse "chuck air" 'awake) :action) "chuck"))
           (should (seq-some (lambda (m) (string-search "tome-test-loop" m))
                             (incant-parse-user-warnings grammar)))))
     (phony-remove-rule 'tome-test-loop)
@@ -424,8 +429,7 @@ their order noted as while incant.el is phony's engine."
       (should (equal (buffer-string) "alpha bravo\n")))))
 
 (ert-deftest tome-user-phony-rules-use-the-cursorless-api ()
-  "Users' commands on targets as Cursorless's Talon API writes them, each
-one voice command."
+  "Users' commands on targets as Cursorless's Talon API writes them."
   (unwind-protect
       (progn
         (phony-defun tome-test-parrot ("parrot" (target tome-target)) :interactive t
@@ -453,7 +457,8 @@ one voice command."
           (should (equal (buffer-string) "alpha ! bravo <alpha bravo>2charlie\n"))
           (tome-test-from-timer "shout blue bomb")
           (should (equal (buffer-string) "alpha ! BRAVO ? <alpha bravo>2charlie\n"))
-          (tome-test-from-timer "scratch that")
+          ;; Without leyline, each of its edits is a step of its own.
+          (tome-test-from-timer "scratch that" "scratch that")
           (should (equal (buffer-string) "alpha ! bravo <alpha bravo>2charlie\n"))))
     (dolist (rule '(tome-test-parrot tome-test-count tome-test-scrap tome-test-stamp tome-test-shout))
       (phony-remove-rule rule))
@@ -490,9 +495,9 @@ Cursorless-shaped API take; removing it brings Tome's back."
             (should (equal (buffer-string) "alpha bravo\ncharlie delta\n"))
             (tome-test-from-timer "scrap whole word there")
             (should (equal (buffer-string) "alpha bravo\ncharlie\n"))
-            (should-not (incant-parse "chuck air" 'awake))))
+            (should-not (tome-test-parse "chuck air" 'awake))))
         (tome-test-at "alpha bravo\n" "bravo"
-          (should-not (incant-parse "chuck whole line here" 'awake))
+          (should-not (tome-test-parse "chuck whole line here" 'awake))
           (tome-test-from-timer "scrap air")
           (should (equal (buffer-string) "bravo\n"))))
     (phony-remove-rule 'tome-test-scrap)
@@ -504,7 +509,7 @@ vocabulary its words were heard in."
   (tome-test-with-target-provider
       (phony-defun tome-test-target ("whole" (_kind tome-kind)) :provides tome-target :interactive nil
         (list :modifiers (list (list :type "containing" :scope "line")) :mark "this"))
-    (let ((command (incant-parse "chuck whole funk" 'code)))
+    (let ((command (tome-test-parse "chuck whole funk" 'code)))
       (should command)
       (should-not (plist-get command :refused)))))
 
@@ -515,25 +520,8 @@ left out at export, with a warning, and Tome's targets stay."
       (phony-defun tome-test-target ("over" "yonder") :provides tome-target :interactive nil 42)
     (should (seq-some (lambda (w) (string-search "incant.el leaves out `tome-test-target'" w))
                       (incant-parse-user-warnings (incant-compat-grammar))))
-    (should (incant-parse "chuck air" 'awake))
-    (should-not (incant-parse "chuck over yonder" 'awake))))
-
-(ert-deftest tome-user-phony-rules-undo-and-redo ()
-  (unwind-protect
-      (progn
-        (phony-defun tome-test-oops "oops" :interactive t (incant-undo))
-        (phony-defun tome-test-again "again" :interactive t (incant-redo))
-        (incant-grammar-sync-user (incant-compat-grammar))
-        (tome-test-at "alpha bravo charlie\n" "charlie"
-          (tome-test-from-timer "chuck air" "chuck blue bomb" "oops")
-          (should (equal (buffer-string) "bravo charlie\n"))
-          (tome-test-from-timer "again")
-          (should (equal (buffer-string) "charlie\n"))
-          (tome-test-from-timer "oops" "oops")
-          (should (equal (buffer-string) "alpha bravo charlie\n"))))
-    (dolist (rule '(tome-test-oops tome-test-again))
-      (phony-remove-rule rule))
-    (incant-grammar-set-user-commands nil)))
+    (should (tome-test-parse "chuck air" 'awake))
+    (should-not (tome-test-parse "chuck over yonder" 'awake))))
 
 (ert-deftest tome-scratch-in-a-user-commands-prompt-undoes-the-prompts-command ()
   (let ((answer (lambda ()
@@ -627,7 +615,7 @@ after."
           (tome-test-at "alpha bravo\n" "bravo"
             (tome-test-from-timer "monogram alef")
             (should (equal (buffer-string) "alpha abravo\n"))
-            (should-not (incant-parse "monogram air" 'awake)))))
+            (should-not (tome-test-parse "monogram air" 'awake)))))
     (phony-remove-rule 'tome-test-spell)
     (phony-remove-rule 'tome-test-letters)))
 
@@ -722,11 +710,11 @@ need no parse."
         (phony-defun tome-test-prose "zork prose" :interactive text-mode (insert "prose"))
         (text-mode)
         (incant-grammar-sync-user (incant-compat-grammar))
-        (should (plist-get (incant-parse "zork prose" 'awake) :phony))
+        (should (plist-get (tome-test-parse "zork prose" 'awake) :phony))
         (fundamental-mode)
-        (should-not (plist-get (incant-parse "zork prose" 'awake) :phony))
+        (should-not (plist-get (tome-test-parse "zork prose" 'awake) :phony))
         (text-mode)
-        (should (plist-get (incant-parse "zork prose" 'awake) :phony)))
+        (should (plist-get (tome-test-parse "zork prose" 'awake) :phony)))
     (phony-remove-rule 'tome-test-prose)
     (incant-grammar-set-user-commands nil)))
 
@@ -747,7 +735,7 @@ need no parse."
         (phony-remove-rule 'tome-test-pal)
         (tome-test-with-mode
           (tome-test-phony-idle)
-          (should (incant-parse "chuck air" 'awake))
+          (should (tome-test-parse "chuck air" 'awake))
           (should (seq-find (lambda (warning) (string-search "tome-test-pal" warning))
                             (incant-parse-user-warnings (incant-compat-grammar))))))
     (phony-remove-rule 'tome-test-hail)

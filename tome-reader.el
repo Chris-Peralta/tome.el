@@ -4,15 +4,18 @@
 
 ;;; Commentary:
 
-;; Reads the targets and fields of a command the helper parsed, from
-;; its bindings, by the roles Tome's meanings give its slots and rules.
+;; Reads the targets and fields of a command a voice front end parsed,
+;; from its captures, by the roles Tome's meanings give its slots and
+;; rules.  A capture's value is a rule's bindings, a slot's word, or a
+;; base list's value: a letter's one-character string, a number's or
+;; ordinal's integer.
 
 ;;; Code:
 
-(require 'incant-grammar)
-(require 'incant-parse)
+(require 'tome-engine)
 (require 'tome-words)
 (require 'tome-scopes)
+(require 'tome-registry)
 
 (defvar tome-reader-custom-plural-function #'tome-scopes--plural-scope
   "Function from a word of the customplural slot to the scope it names.")
@@ -21,7 +24,7 @@
   "The digits a small or number rule's BINDING says: \"twenty three\" is
 \"23\", \"one two\" is \"12\", \"one hundred five\" is \"105\".  The
 helper gives the value of either, which is read as it is."
-  (let ((value (lambda (w) (alist-get (intern w) (incant-grammar--get 'numbers))))
+  (let ((value (lambda (w) (if (numberp w) w (tome-base 'numbers w))))
         (sub (cdr binding)))
     (cond
      ((atom sub) (format "%s" sub))
@@ -71,19 +74,9 @@ target reader, and what each means.  The reader names roles and the base
 names (`letter', `number', `small', `unit', `ordinal'), never a slot or
 rule of the vocabulary, so the vocabulary may rename or add one.")
 
-(defvar tome-reader--target-roles nil
-  "Cons of the vocabulary and its roles as a hash table.")
-
 (defun tome-reader--role (name)
   "The role the vocabulary gives the slot or rule NAME, or nil."
-  (let ((vocab (incant-grammar-vocabulary)))
-    (unless (eq (car tome-reader--target-roles) vocab)
-      (let ((table (make-hash-table :test #'equal))
-            (roles (alist-get 'roles (alist-get 'meanings vocab))))
-        (pcase-dolist (`(,name . ,role) roles)
-          (puthash (symbol-name name) role table))
-        (setq tome-reader--target-roles (cons vocab table))))
-    (gethash name (cdr tome-reader--target-roles))))
+  (and name (alist-get (intern name) (tome-vocabulary-get 'meanings 'roles))))
 
 (defun tome-reader--with (role bindings)
   "The first of BINDINGS whose slot or rule has ROLE, or nil."
@@ -111,7 +104,7 @@ for a modifier such as \"inside\"."
                            (if (equal (tome-reader--role name) "custom-plural")
                                (funcall tome-reader-custom-plural-function word)
                              (cdr (assoc word tome-words-plurals)))))))
-             (ordinal (lambda (b) (alist-get (intern (or (cdr (assoc "ordinal" b)) "")) (incant-grammar--get 'ordinals))))
+             (ordinal (lambda (b) (let ((o (cdr (assoc "ordinal" b)))) (if (stringp o) (tome-base 'ordinals o) o))))
              (n (funcall ordinal bindings))
              (last (lambda (b) (tome-reader--with "last" b)))
              (nth (lambda (b) (if (funcall last b) (- (or (funcall ordinal b) 1)) (funcall ordinal b))))
@@ -198,7 +191,7 @@ gives them.  A list of several spans is (:items TARGETS)."
 (defun tome-reader--target (binding)
   "Target plist from BINDING, a list or a span, or what a user's provider
 of `tome-target' gave."
-  (cond ((incant-parse-provided (cdr binding)))
+  (cond ((and (eq (car-safe (cdr binding)) :provided) (cddr binding)))
         ((equal (tome-reader--role (car binding)) "span") (tome-reader--span (cdr binding)))
         (t (tome-reader-target (cdr binding)))))
 
@@ -212,8 +205,6 @@ literal."
          (and (plist-member value :modifiers)
               (listp (plist-get value :modifiers))
               (seq-some (lambda (key) (stringp (plist-get value key))) '(:mark :letter :search :literal))))))
-
-(setf (alist-get 'tome-target incant-provider-checks) #'tome-reader-target-p)
 
 (defun tome-reader--found (bindings text)
   "Target plist from a found rule's BINDINGS: TEXT searched for from the
@@ -239,38 +230,39 @@ spelled, a typed symbol's text, keys, or the words themselves."
                (list (tome-reader--key-words binding))))
       ((guard (equal name "number")) (tome-reader--digits binding))
       ((guard (equal (tome-reader--role name) "spelling"))
-       (mapconcat (lambda (l) (alist-get (intern (cdr l)) (incant-grammar--get 'letters))) (cdr binding) ""))
+       (mapconcat (lambda (l) (string (tome-words-letter-char (cdr l)))) (cdr binding) ""))
       ((guard (equal (tome-reader--role name) "typed")) (cdr (assoc (cdr binding) tome-typed)))
       (_ (cdr binding)))))
 
-(defun tome-reader--capture-target (capture command)
-  "The target plist the CAPTURE of COMMAND names: a list, a span, or text
-searched for, as the vocabulary's targets say."
-  (let-alist command
-    (let* ((captures (incant-parse-captures .parts))
-           (binding (incant-parse-binding capture command))
-           (takes (alist-get (intern (car binding)) (incant-grammar--get 'meanings 'targets))))
-      (if (equal takes "")
-          (tome-reader--target binding)
-        (tome-reader--found
-         (cdr binding) (seq-some (pcase-lambda (`(,name . ,part))
-                                   (and (equal (alist-get 'ref part) takes) (alist-get (intern name) .values)))
-                                 captures))))))
+(defun tome-reader--capture-target (capture captures)
+  "The target plist the CAPTURE among CAPTURES names: a list, a span, or
+text searched for, as the vocabulary's targets say."
+  (let* ((binding (cdr (assoc capture captures)))
+         (takes (alist-get (intern (car binding)) (tome-vocabulary-get 'meanings 'targets))))
+    (if (equal takes "")
+        (tome-reader--target binding)
+      (tome-reader--found
+       (cdr binding) (seq-some (pcase-lambda (`(,_ ,ref . ,value)) (and (equal ref takes) value))
+                               captures)))))
 
 (defun tome-reader-read (command)
-  "What COMMAND, as the helper parsed it, says after the action or
-command it names: an action's target, as `tome-reader-target' reads
-one, then its fields in the order of `tome-reader--fields', then a
-second target as :destination; a command's fields alone."
-  (let-alist command
-    (let ((fields (mapcan (lambda (key)
-                            (when-let* ((capture (alist-get (intern (substring (symbol-name key) 1))
-                                                            .meanings.fields)))
-                              (list key (tome-reader--value key (incant-parse-binding capture command)))))
-                          tome-reader--fields)))
-      (if .meanings.action
-          (let ((targets (mapcar (lambda (capture) (tome-reader--capture-target capture command))
-                                 .meanings.targets)))
+  "What COMMAND, as `tome-run' takes it, says after the action or command
+it names: an action's target, as `tome-reader-target' reads one, then
+its fields in the order of `tome-reader--fields', then a second target
+as :destination; a command's fields alone.  A command with no
+:meanings, typed rather than said, is read as it is."
+  (if (not (plist-member command :meanings))
+      (cddr command)
+    (let* ((meanings (plist-get command :meanings))
+           (captures (plist-get command :captures))
+           (fields (mapcan (lambda (key)
+                             (when-let* ((capture (alist-get (intern (substring (symbol-name key) 1))
+                                                             (alist-get 'fields meanings))))
+                               (list key (tome-reader--value key (cdr (assoc capture captures))))))
+                           tome-reader--fields)))
+      (if (alist-get 'action meanings)
+          (let ((targets (mapcar (lambda (capture) (tome-reader--capture-target capture captures))
+                                 (alist-get 'targets meanings))))
             (append
              ;; "drag up" alone drags the line at the cursor.
              (or (car targets) '(:modifiers nil :mark "this"))
@@ -278,15 +270,13 @@ second target as :destination; a command's fields alone."
              (when (cdr targets) (list :destination (cadr targets)))))
         fields))))
 
-(setq incant-parse-read-function #'tome-reader-read)
+(setq tome-read-function #'tome-reader-read)
 
 ;;;; phony-stdlib's interfaces
 
-(setq incant-stdlib-module 'tome)
-
-;; While incant.el is phony's engine, `incant--provide-stdlib' has
-;; phony-stdlib's letter, digit, number and ordinal said with the
-;; vocabulary's words.  A user's own provider still wins.
+;; Tome's command set has phony-stdlib's letter, digit, number and
+;; ordinal said with the vocabulary's words.  A user's own provider
+;; still wins.
 
 (with-eval-after-load 'phony-stdlib
   (phony-defun tome-stdlib/letter ((word tome-letter))
@@ -294,13 +284,13 @@ second target as :destination; a command's fields alone."
     (tome-words-letter-char word))
   (phony-defun tome-stdlib/digit ((word (| tome-zero tome-unit)))
     :module tome :interactive nil :provides digit
-    (alist-get (intern word) (incant-grammar--get 'numbers)))
+    (tome-base 'numbers word))
   (phony-defun tome-stdlib/number ((bindings tome-number))
     :module tome :interactive nil :provides number
     (tome-reader--number (cons "number" bindings)))
   (phony-defun tome-stdlib/ordinal ((word tome-ordinal))
     :module tome :interactive nil :provides ordinal
-    (alist-get (intern word) (incant-grammar--get 'ordinals))))
+    (tome-base 'ordinals word)))
 
 (provide 'tome-reader)
 ;;; tome-reader.el ends here

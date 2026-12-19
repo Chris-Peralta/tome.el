@@ -19,7 +19,7 @@
 (require 'thingatpt)
 (require 'treesit)
 (require 'cursorfree-core)
-(require 'incant-grammar)
+(require 'tome-engine)
 (require 'tome-vocabulary)
 (require 'tome-languages)
 (require 'tome-markup)
@@ -52,10 +52,10 @@ is a word, but not a scope's, is refused unless :unspoken."
         (plural (plist-get props :plural)))
     (unless (plist-get props :unspoken)
       (dolist (name names)
-        (when-let* ((slots (incant-grammar-word-slots name)))
+        (when-let* ((slots (tome-word-slots name)))
           (unless (or (memq 'scope slots) (memq 'codescope slots))
             (user-error "\"%s\" already means something else" name)))))
-    (when (and plural (incant-grammar-word-slots plural))
+    (when (and plural (tome-word-slots plural))
       (user-error "\"%s\" already means something else" plural))
     (dolist (name names)
       (puthash name props tome-scopes--defined))))
@@ -64,7 +64,7 @@ is a word, but not a scope's, is refused unless :unspoken."
   "The defined scopes the vocabulary has no word for."
   (let (words)
     (maphash (lambda (name props)
-               (unless (or (plist-get props :unspoken) (incant-grammar-word-slots name)) (push name words)))
+               (unless (or (plist-get props :unspoken) (tome-word-slots name)) (push name words)))
              tome-scopes--defined)
     (sort words #'string<)))
 
@@ -669,7 +669,7 @@ such as the name of the assignment or definition there."
 ;;;; Containing instances
 
 (defun tome-scopes--code-scope-p (scope)
-  (or (equal scope "string") (member scope (cdr (assoc "codescope" (incant-grammar-slots))))))
+  (or (equal scope "string") (member scope (cdr (assoc "codescope" (tome-slots))))))
 
 (defun tome-scopes--shift (result offset)
   "RESULT, a region or a list of regions, moved by OFFSET."
@@ -1064,7 +1064,7 @@ makes \"take path air\" select the path around the air hat and
   :type '(repeat (cons (string :tag "Spoken")
                        (cons (regexp :tag "Regexp")
                              (choice (const :tag "No plural" nil) (list (string :tag "Plural"))))))
-  :group 'incant
+  :group 'tome
   :initialize #'custom-initialize-reset
   :set (lambda (symbol value)
          (let ((old (mapcar #'car (and (boundp symbol) (default-value symbol)))))
@@ -1072,7 +1072,7 @@ makes \"take path air\" select the path around the air hat and
              (when (and (tome-scopes-defined-p name) (not (member name old)))
                (user-error "\"%s\" is already a scope" name))
              (dolist (word (list name plural))
-               (when (and word (incant-grammar-word-slots word))
+               (when (and word (tome-word-slots word))
                  (user-error "\"%s\" already means something else" word))))
            (dolist (name old) (remhash name tome-scopes--defined))
            (set-default symbol value)

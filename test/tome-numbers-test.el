@@ -42,8 +42,18 @@
     (should (equal (buffer-string) "x4242000\n"))
     (tome-test-from-timer "repeat that two times")
     (should (equal (buffer-string) "x424200000\n"))
-    (tome-test-from-timer "scratch that" "again")
+    ;; Each run of a repeat is a step of its own.
+    (tome-test-from-timer "scratch that")
+    (should (equal (buffer-string) "x42420000\n"))
+    (tome-test-from-timer "again")
     (should (equal (buffer-string) "x4242000\n"))))
+
+(ert-deftest tome-repeat-zero-times-is-done ()
+  (tome-test-at "x\n" "\n"
+    (let ((last-repeatable-command 'forward-char)
+          (finished 'not-yet))
+      (tome-run '(:command "repeat that" :count 0) (lambda (err) (setq finished err)))
+      (should-not finished))))
 
 (ert-deftest tome-cancel-cancel-drops-the-command ()
   (tome-test-at "alpha bravo\n" "bravo"

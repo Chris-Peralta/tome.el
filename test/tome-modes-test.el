@@ -21,7 +21,7 @@
   (tome-test-with-buffer "" nil
     (tome-test-from-timer "dictation mode" "first" "command mode" "second")
     (should (equal (buffer-string) "First"))
-    (should (eq incant-speech-mode 'command))))
+    (should (eq (tome-speech-mode) 'command))))
 
 (ert-deftest tome-dictation-scratch-that-removes-the-last-phrase ()
   (should (equal (tome-test--dictate "" "one two" "three four" "scratch that") "One two")))
@@ -95,13 +95,6 @@
   (tome-test-with-buffer "" nil
     (tome-test-from-timer "dictation mode" "sleep now" "hello" "wake up" "hello")
     (should (equal (buffer-string) "Hello"))))
-
-(ert-deftest tome-dictation-needs-the-model ()
-  (tome-test-with-buffer "" nil
-    (setq incant-dictation-available nil)
-    (tome-test-from-timer "dictation mode" "hello")
-    (should (eq incant-speech-mode 'command))
-    (should (equal (buffer-string) ""))))
 
 (ert-deftest tome-mixed-mode-runs-commands-and-types-the-rest ()
   (tome-test-with-buffer "alpha beta" '(("default" ?a 1))

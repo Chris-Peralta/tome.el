@@ -1,8 +1,8 @@
 name: check
 on: [push, pull_request]
-# Tome's own tests start no Incant. Its compatibility job runs every test
-# against the incant.el it pins (tools/incant-el.pin) and the Incant
-# release that pins, then the regression on the committed clips against
+# Tome's own tests load neither incant.el nor Incant. Its compatibility
+# job runs every test through incant.el's main branch and the Incant
+# release it pins, then the regression on the committed clips against
 # the gates, with Incant's measurement tools at that release. The e2e
 # sessions, the bake-off and rendering clips stay local.
 jobs:
@@ -23,8 +23,14 @@ jobs:
       - run: tools/ert.sh
   compat:
     runs-on: ubuntu-24.04
+    env:
+      INCANT_EL_SOURCE: ${{ github.workspace }}/.deps/incant.el-main
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Chris-Peralta/incant.el
+          path: .deps/incant.el-main
       - uses: actions/setup-go@v5
         with:
           go-version: '1.27'

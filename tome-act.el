@@ -17,7 +17,7 @@
 (require 'pulse)
 (require 'cursorfree-core)
 (require 'multiple-cursors)
-(require 'incant-actions)
+(require 'tome-registry)
 (require 'tome-words)
 (require 'tome-reader)
 (require 'tome-dictate)
@@ -68,7 +68,7 @@ BODY may start with:
                      Talon, a row of the documentation's table under
                      LABEL, or NAME when LABEL is nil"
   (declare (indent 2) (doc-string 3))
-  (incant--definition 'incant--actions name arglist docstring body))
+  (tome--definition 'tome--actions name arglist docstring body))
 
 (defun tome--hats-of (command)
   "The hats COMMAND names, each (COLOR LETTER SHAPE)."
@@ -89,25 +89,24 @@ BODY may start with:
                                                                 (nth 2 hat))))
                         ;; Text inserted at either edge stays outside.
                         (cons hat (cons (copy-marker (car region) t) (copy-marker (cdr region))))))
-                    (delete-dups (mapcan #'tome--hats-of commands)))))
-
-(setq incant-chain-snapshot-function #'tome--snapshot-hats
-      incant-screen-snapshot-function #'tome-hats-snapshot)
+                    (delete-dups (mapcan (lambda (command)
+                                           (tome--hats-of (ignore-errors (funcall tome-read-function command))))
+                                         commands)))))
 
 (defun tome--edit (fn &optional buffers flash)
   "Call FN as one voice command, undone as one step in the current buffer
 and BUFFERS.  FN returns marker pairs (BEG . END) around what \"that\"
 names afterwards.  FLASH, marker pairs about to be removed, are
-highlighted first when this runs as `incant-voice-command'; a command
-answering a prompt edits at once."
-  (when (and flash incant-loop--queued (> tome-flash-duration 0))
+highlighted first when this runs as the command loop's voice command;
+one run at once, as one answering a prompt is, edits at once."
+  (when (and flash tome--from-command-loop (> tome-flash-duration 0))
     (let ((overlays (tome--highlight flash 'tome-flash)))
       (unwind-protect (progn (redisplay) (sleep-for tome-flash-duration))
         (mapc #'delete-overlay overlays))))
   (let* ((buffers (delete-dups (cons (current-buffer) buffers)))
          (ticks (mapcar #'buffer-chars-modified-tick buffers))
          (cursor (if (use-region-p) (region-beginning) (point))))
-    (incant--undoable buffers (lambda () (setq tome--that (funcall fn))))
+    (tome-edit buffers (lambda () (setq tome--that (funcall fn))))
     (tome--show-changes cursor (seq-filter (lambda (r)
                                          (let* ((b (marker-buffer (car r)))
                                                 (i (seq-position buffers b)))
@@ -169,11 +168,11 @@ around it."
 the selection or the cursor when SPEC is nil."
   (tome--run-action action (or spec '(:modifiers nil :mark "this"))))
 
-(setq incant-action-function #'tome--act)
+(setq tome-action-function #'tome--act)
 
 (defun tome--run-action (action spec)
   "Resolve the targets in SPEC, a parsed action plist, and run ACTION."
-  (let ((props (or (incant--action action) (user-error "no action %s" action)))
+  (let ((props (or (tome--action action) (user-error "no action %s" action)))
         (dest-spec (plist-get spec :destination)))
     (cond
      ((plist-get props :redirect)

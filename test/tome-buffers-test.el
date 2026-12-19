@@ -66,36 +66,13 @@ window as buffer \"*tome-other*\".  HATS may name that buffer."
     (should (equal (tome-test--other) "delta bravo echo\n"))
     (should (equal (buffer-string) "alpha\n"))))
 
-(ert-deftest tome-scratch-that-undoes-every-buffer-a-command-changed ()
-  (tome-test-with-other-window "alpha\n" "delta bravo echo\n" tome-test--other-hats
-    (let ((window (selected-window)))
-      (goto-char (point-max))
-      (tome-test-from-timer "move blue bomb" "take green drum")
-      (should (equal (with-current-buffer buf (buffer-string)) "alpha\nbravo"))
-      (should (equal (tome-test--other) "delta echo\n"))
-      (tome-test-from-timer "scratch that")
-      (should (eq (selected-window) window))
-      (tome-test-from-timer "scratch that")
-      (should (equal (buffer-string) "alpha\n"))
-      (should (equal (tome-test--other) "delta bravo echo\n"))
-      (should (= (point) (point-max))))))
-
-(ert-deftest tome-scratch-that-refuses-when-any-changed-buffer-was-typed-in ()
-  (tome-test-with-other-window "alpha\n" "delta bravo echo\n" tome-test--other-hats
-    (goto-char (point-max))
-    (tome-test-from-timer "move blue bomb")
-    (with-current-buffer "*tome-other*" (goto-char (point-max)) (insert "typed"))
-    (tome-test-from-timer "scratch that")
-    (should (equal (buffer-string) "alpha\nbravo"))
-    (should (equal (tome-test--other) "delta echo\ntyped"))))
-
 (ert-deftest tome-cursors-cannot-span-buffers ()
   (tome-test-with-other-window "alpha\n" "delta bravo echo\n" tome-test--other-hats
     (let ((messages nil))
       (cl-letf (((symbol-function 'message)
                  (lambda (fmt &rest args) (push (apply #'format fmt args) messages))))
         (tome-test-from-timer "take air and blue bomb"))
-      (should (member "incant: cursors can't span buffers" messages))
+      (should (tome-test-reported-p "cursors can't span buffers" messages))
       (should-not (region-active-p)))
     (tome-test-from-timer "chuck air and blue bomb")
     (should (equal (buffer-string) ""))

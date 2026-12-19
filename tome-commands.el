@@ -12,17 +12,14 @@
 
 ;;; Code:
 
-(require 'incant-compat)
-(require 'incant-grammar)
 (require 'tome-words)
-(require 'incant-loop)
-(require 'incant-actions)
+(require 'tome-registry)
 
 (defcustom tome-command-spellings '(("goto" . "go to"))
   "Alist of (PART . SPOKEN) for parts of command names said differently.
 The default (\"goto\" . \"go to\") makes `goto-line' \"go to line\"."
   :type '(alist :key-type string :value-type string)
-  :group 'incant
+  :group 'tome
   :set (lambda (sym val)
          (set-default sym val)
          (when (fboundp 'tome-commands-refresh) (tome-commands-refresh))))
@@ -35,7 +32,7 @@ The default (\"goto\" . \"go to\") makes `goto-line' \"go to line\"."
 Names with digits, punctuation or a \"--\" (internal) part are skipped."
   (let ((name (downcase name)))
     (when (string-match-p "\\`[a-z]+\\(-[a-z]+\\)*\\'" name)
-      (incant-grammar-normalize
+      (tome-normalize
        (mapconcat (lambda (part) (alist-get part tome-command-spellings part nil #'equal))
                   (split-string name "-") " ")))))
 
@@ -45,7 +42,7 @@ Names with digits, punctuation or a \"--\" (internal) part are skipped."
 (defun tome-commands-refresh ()
   "Rebuild the spoken command names from the commands Emacs knows now."
   (tome-commands--build)
-  (run-hooks 'incant-grammar-change-hook))
+  (tome-words-changed))
 
 (defun tome-commands--build ()
   (let ((table (make-hash-table :test #'equal)))
@@ -96,14 +93,13 @@ word.  Shift on a letter types the capital."
          (base (or (tome-words-letter-char key)
                    (cdr (assoc key tome-commands--keys))
                    (and (string-prefix-p "f " key)
-                        (intern (format "f%d" (alist-get (intern (substring key 2))
-                                                         (incant-grammar--get 'numbers)))))))
+                        (intern (format "f%d" (tome-base 'numbers (substring key 2)))))))
          (mods (mapcar (lambda (w) (cdr (assoc w tome-commands--modifiers))) (butlast words))))
     (when (and (memq 'shift mods) (characterp base) (/= base (upcase base)))
       (setq base (upcase base) mods (delq 'shift mods)))
     (event-convert-list (append mods (list base)))))
 
-(setq incant-command-spoken-function #'tome-commands--spoken)
+(setq tome-command-spoken-function #'tome-commands--spoken)
 
 (provide 'tome-commands)
 ;;; tome-commands.el ends here

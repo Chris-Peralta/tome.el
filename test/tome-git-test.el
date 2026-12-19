@@ -77,7 +77,7 @@ COMMITTED and the saved file TEXT."
 (ert-deftest tome-git-refuses-an-unsaved-buffer ()
   (tome-test-in-git "a\n" "A\n"
     (insert "x")
-    (should-error (tome-test-from-timer "git stage this") :type 'user-error)
+    (should (tome-test-reported-p "save the buffer first" (tome-test-reports "git stage this")))
     (should (equal (funcall git "diff" "--cached") ""))))
 
 (ert-deftest tome-git-accept-keeps-the-side-of-the-target ()
@@ -154,8 +154,7 @@ what it is sent into its buffer, bound as `debugger-buffer'."
   (require 'gud)
   (tome-test-with-buffer "" nil
     (tome-test-with-debugger 'perldb
-      (should (equal (should-error (tome-test-from-timer "back trace") :type 'user-error)
-                     '(user-error "perldb cannot do that by voice")))
+      (should (tome-test-reported-p "perldb cannot do that by voice" (tome-test-reports "back trace")))
       (should-not (tome-test-debugger-heard debugger-buffer)))))
 
 (provide 'tome-git-test)

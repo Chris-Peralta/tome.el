@@ -2,14 +2,55 @@
 
 (require 'ert)
 (require 'tome)
+(require 'tome-ert)
 
 (defconst tome-test-tome-dir
   (expand-file-name "../" (file-name-directory (or load-file-name buffer-file-name)))
   "Tome's directory, which holds its words, docs and test data.")
 
-;; Typed words are parsed as Incant parsed them (incant-ert.el).
-(require 'incant-ert)
-(incant-ert-use (expand-file-name "test/parses.eld" tome-test-tome-dir))
+;; Said words run as the record says a front end handed them to Tome.
+(tome-ert-use (expand-file-name "test/commands.eld" tome-test-tome-dir))
+
+(defvar tome-test-state 'awake)
+(defvar tome-test-speech-mode 'command)
+(defvar tome-test-dictation-available t)
+
+(defvar tome-test-isolated
+  '((tome-test-state . awake) (tome-test-speech-mode . command) (tome-test-dictation-available . t))
+  "Each variable of the front end's state a test starts with its own
+binding of, and the value.")
+
+(defun tome-test-say (text)
+  "Say TEXT as typed words: from Lisp at once, as a phrase answering a
+running command, interactively from the command loop."
+  (interactive "sSay: ")
+  (let ((tome-ert--now (not (called-interactively-p 'any))))
+    (tome-ert-say text)))
+
+(defun tome-test-say-later (text)
+  "Say TEXT for the command loop to run, as a phrase opening a prompt is."
+  (let ((tome-ert--now nil))
+    (tome-ert-say text)))
+
+(defvar tome-test-services
+  (list :set-state (lambda (state) (setq tome-test-state state))
+        :set-speech-mode (lambda (mode) (setq tome-test-speech-mode mode)
+                           (run-hooks 'tome-speech-mode-change-hook))
+        :state (lambda () tome-test-state)
+        :speech-mode (lambda () tome-test-speech-mode)
+        :dictation-available (lambda () tome-test-dictation-available)
+        :say (lambda (text) (tome-test-from-timer text)))
+  "A voice front end's services, as tests give them when none runs.")
+
+(unless tome-engine-started (tome-engine-start tome-test-services))
+
+(defun tome-test-reported-p (said messages)
+  "Whether one of MESSAGES reports SAID, after the front end's prefix."
+  (seq-some (lambda (m) (string-match-p (concat "\\`[a-z-]+: " (regexp-quote said) "\\'") m)) messages))
+
+(defun tome-test-reported-prefix-p (said messages)
+  "Whether one of MESSAGES reports something starting with SAID."
+  (seq-some (lambda (m) (string-match-p (concat "\\`[a-z-]+: " (regexp-quote said)) m)) messages))
 
 (defmacro tome-test-with-buffer (text hats &rest body)
   "Run BODY in a selected buffer containing TEXT with HATS pinned.
@@ -22,20 +63,15 @@ HATS is a list of (COLOR CHAR POS).  Point starts at `point-max'."
            (buffer-enable-undo)
            (insert ,text)
            (undo-boundary)
-           (let ((tome-hats-test-map ,hats)
+           (cl-progv (mapcar #'car tome-test-isolated) (mapcar #'cdr tome-test-isolated)
+            (let ((tome-hats-test-map ,hats)
                  (tome-flash-duration 0)
-                 (incant-state 'awake)
-                 (incant-speech-mode 'command)
-                 (incant-dictation-available t)
                  (tome-dictate-next nil)
                  (tome--recent nil)
-                 (incant--queue nil)
                  (unread-command-events nil)
                  (this-command nil)
-                 (incant--history nil)
-                 (incant--redo nil)
                  (tome--that nil))
-             ,@body))
+             ,@body)))
        (kill-buffer buf))))
 
 (defun tome-test-region (region)
@@ -61,7 +97,7 @@ HATS is a list of (COLOR CHAR POS).  Point starts at `point-max'."
 
 (define-key global-map [tome-test-end] #'tome-test-end)
 (add-to-list 'mc--default-cmds-to-run-once 'tome-test-end)
-(incant-loop--events-mode 1)
+(tome-events-mode 1)
 
 (defun tome-test--command-loop (&rest during-prompt)
   "Let the command loop handle queued events, saying DURING-PROMPT in any prompt."
@@ -73,13 +109,21 @@ HATS is a list of (COLOR CHAR POS).  Point starts at `point-max'."
       (remove-hook 'minibuffer-setup-hook say))))
 
 (defun tome-test-from-timer (&rest commands)
-  "Run COMMANDS through `incant-execute' from timers, as a process filter
-would, each followed by the command loop when Emacs waits for a command."
+  "Say COMMANDS from timers, as a process filter would hand them on, each
+followed by the command loop when Emacs waits for a command."
   (dolist (c commands)
     (let ((done nil))
-      (run-at-time 0 nil (lambda () (unwind-protect (incant-execute c) (setq done t))))
+      (run-at-time 0 nil (lambda () (unwind-protect (tome-ert-say c) (setq done t))))
       (while (not done) (accept-process-output nil 0.01))
       (unless this-command (tome-test--command-loop)))))
+
+(defun tome-test-reports (&rest commands)
+  "The messages saying COMMANDS from timers shows, newest first."
+  (let (messages)
+    (cl-letf (((symbol-function 'message)
+               (lambda (fmt &rest args) (when fmt (push (apply #'format fmt args) messages)))))
+      (apply #'tome-test-from-timer commands))
+    messages))
 
 (defun tome-test-buffer-after (command)
   (tome-test-from-timer command)
@@ -129,24 +173,5 @@ word \"bravo\" and default on \"alpha\"."
        (python-ts-mode)
        (goto-char (1+ (string-search ,pos ,text)))
        ,@body)))
-
-;; The grammar the helper is sent
-
-(defun tome-test-sent-templates (vocabulary)
-  "The text of each template the helper is sent for VOCABULARY."
-  (mapcar (lambda (template) (alist-get 'text template))
-          (alist-get 'templates (incant-grammar-protocol-vocabulary vocabulary))))
-
-(defun tome-test-overlap-warnings ()
-  "The warnings of the user's rules that take the command set's words,
-once `incant lint' has found them."
-  (let ((got 'waiting)
-        (deadline (+ (float-time) 30)))
-    (incant-parse-user-overlap-warnings (incant-grammar-user-rules (incant-compat-grammar))
-                                        (lambda (warnings) (setq got warnings)))
-    (while (and (eq got 'waiting) (< (float-time) deadline))
-      (accept-process-output nil 0.05))
-    (when (eq got 'waiting) (error "No overlap warnings came"))
-    got))
 
 (provide 'tome-test-helpers)

@@ -622,10 +622,10 @@ mark where it was.  With EDITS, what COMMAND changes is one voice
 command for \"scratch that\"."
   (let ((regions (mapcar #'tome--region sources))
         (arg current-prefix-arg))
-    (incant-loop-call
+    (tome-call
      (lambda ()
        (funcall
-        (if edits #'incant--record-changes #'funcall)
+        (if edits (lambda (fn) (tome-edit nil fn)) #'funcall)
         (lambda ()
           (let ((window (selected-window))
                 (pt (point-marker))
@@ -636,7 +636,7 @@ command for \"scratch that\"."
               (goto-char beg)
               (if (= beg end) (deactivate-mark) (push-mark end t t))
               (let ((current-prefix-arg arg))
-                (incant-loop-interactively command)))
+                (tome-interactively command)))
             (if stay
                 (with-current-buffer (marker-buffer pt)
                   (deactivate-mark)
@@ -649,7 +649,7 @@ command for \"scratch that\"."
 
 (defun tome--register-command-actions (table entries)
   "Register ENTRIES, as `tome-custom-actions' describes them, for TABLE."
-  (incant--register-table table 'incant--actions (mapcar (lambda (e) (append e '(:direct t))) entries)
+  (tome--register-table table 'tome--actions (mapcar (lambda (e) (append e '(:direct t))) entries)
                            (lambda (command options)
                              (lambda (sources &rest _)
                                (tome--call-at command sources (plist-get options :stay) (plist-get options :edits))))
@@ -659,10 +659,10 @@ command for \"scratch that\"."
   "Make each of ENTRIES, as `tome-custom-actions' describes them, an
 action that calls an Emacs command at its targets.  They replace what
 TABLE, a symbol, defined before.  With :when CONDITION they are heard
-only while CONDITION holds, as for `incant-define-commands'."
+only while CONDITION holds, as for `tome-define-commands'."
   (tome--register-command-actions table entries)
-  (setf (alist-get table incant--action-conditions) (plist-get options :when))
-  (incant--update-slots))
+  (setf (alist-get table tome--action-conditions) (plist-get options :when))
+  (tome--update-slots))
 
 (defcustom tome-custom-actions nil
   "Actions that call an Emacs command at a target, as Cursorless's custom
@@ -675,7 +675,7 @@ already mean something.  For example, (\"push down\" xref-find-references)
 or (\"visit\" xref-find-definitions :stay t)."
   :type '(alist :key-type (string :tag "Spoken")
                 :value-type (cons (function :tag "Command") (plist :tag "Options")))
-  :group 'incant
+  :group 'tome
   :initialize #'custom-initialize-reset
   :set (lambda (symbol value)
          (set-default symbol value)
@@ -779,13 +779,13 @@ or else the definition of the symbol."
   :cursorless '("scout, scout all" "the editor's find in file and find in files" "isearch from the cursor; the project with `project-find-regexp`")
   :direct t :needs-content t
   (let ((text (cursorfree-get (car sources))))
-    (incant-loop-call (lambda () (isearch-forward nil t) (isearch-yank-string text)))))
+    (tome-call (lambda () (isearch-forward nil t) (isearch-yank-string text)))))
 
 (tome-define-action "scout all" (sources)
   "Search the project for the target's text."
   :direct t :needs-content t
   (let ((text (cursorfree-get (car sources))))
-    (incant-loop-call (lambda () (project-find-regexp (regexp-quote text))))))
+    (tome-call (lambda () (project-find-regexp (regexp-quote text))))))
 
 ;;;; Language server
 

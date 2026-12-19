@@ -112,16 +112,6 @@
     (tome-test-from-timer "chuck air" "redo that")
     (should (equal (buffer-string) "bravo two\n"))))
 
-(ert-deftest tome-undo-and-redo-replay-voice-commands ()
-  (tome-test-at "alpha bravo two\n" "two"
-    (tome-test-from-timer "chuck blue bomb")
-    (incant-undo)
-    (should (equal (buffer-string) "alpha bravo two\n"))
-    (incant-redo)
-    (should (equal (buffer-string) "alpha two\n"))
-    (insert "x")
-    (should-error (incant-undo) :type 'user-error)))
-
 (ert-deftest tome-wrap-puts-delimiters-around-the-target ()
   (tome-test-at "alpha bravo\n" "alpha"
     (tome-test-from-timer "round wrap air" "escaped quad wrap blue bomb")
@@ -271,9 +261,9 @@
   (tome-test-with-buffer "alpha beta" '(("default" ?a 1))
     (let ((results nil))
       (let ((record (lambda (_text result) (push result results))))
-        (add-hook 'incant-command-functions record)
+        (add-hook 'tome-ert-command-functions record)
         (unwind-protect (tome-test-from-timer "relabel air" "quick fix air")
-          (remove-hook 'incant-command-functions record)))
+          (remove-hook 'tome-ert-command-functions record)))
       (should (equal results '(failed failed)))
       (should (equal (buffer-string) "alpha beta")))))
 
@@ -302,37 +292,11 @@
     (tome-test-from-timer "scratch that")
     (should (equal (buffer-string) "a b  c\nnext\n"))))
 
-(defun tome-test-spread (beg end)
-  "Upcase BEG to END, type in the minibuffer and fill a new buffer."
-  (interactive "r")
-  (upcase-region beg end)
-  (with-current-buffer (window-buffer (minibuffer-window)) (insert "typed"))
-  (with-current-buffer (get-buffer-create "tome-test-new") (insert "made")))
-
-(ert-deftest tome-scratch-undoes-buffers-an-edits-command-made-but-not-the-minibuffer ()
-  (tome-test-at "one two\n" "two"
-    (unwind-protect
-        (progn
-          (tome-define-actions 'tome-test '(("spread" tome-test-spread :edits t)))
-          (tome-test-from-timer "spread line")
-          (with-current-buffer (window-buffer (minibuffer-window)) (erase-buffer))
-          (tome-test-from-timer "scratch that")
-          (should (equal (buffer-string) "one two\n"))
-          (should (equal (with-current-buffer "tome-test-new" (buffer-string)) "")))
-      (tome-define-actions 'tome-test nil)
-      (when (get-buffer "tome-test-new") (kill-buffer "tome-test-new")))))
+(ert-deftest tome-an-edit-may-kill-its-buffer ()
+  (let ((buffer (generate-new-buffer "*tome-test*")))
+    (with-current-buffer buffer
+      (buffer-enable-undo)
+      (should (eq (tome-edit nil (lambda () (insert "x") (kill-buffer buffer) 'done)) 'done)))
+    (should-not (buffer-live-p buffer))))
 
 (define-minor-mode tome-test-hunks-mode "For tests.")
-
-(ert-deftest tome-actions-for-a-mode-are-heard-only-while-it-is-on ()
-  (tome-test-at "one two\n" "two"
-    (unwind-protect
-        (progn
-          (tome-define-actions 'tome-test '(("shout here" upcase-region :edits t)) :when 'tome-test-hunks-mode)
-          (should-not (incant-parse "shout here line" 'awake))
-          (tome-test-hunks-mode 1)
-          (tome-test-from-timer "shout here line")
-          (should (equal (buffer-string) "ONE TWO\n"))
-          (tome-test-from-timer "scratch that")
-          (should (equal (buffer-string) "one two\n")))
-      (tome-define-actions 'tome-test nil))))

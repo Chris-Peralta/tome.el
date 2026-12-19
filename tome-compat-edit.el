@@ -13,7 +13,6 @@
 (require 'hatty)
 (require 'cursorfree-core)
 (require 'multiple-cursors)
-(require 'incant-loop)
 
 ;;;; hatty
 
@@ -51,15 +50,13 @@
     (when (<= beg (overlay-get c 'point) end)
       (mc/remove-fake-cursor c))))
 
-(defun tome-compat-run-once (commands on)
+(defun tome-run-once (commands on)
   "Have multiple-cursors run COMMANDS once rather than at each cursor,
 or with ON nil no longer."
   (dolist (command commands)
     (if on
         (add-to-list 'mc--default-cmds-to-run-once command)
       (setq mc--default-cmds-to-run-once (delq command mc--default-cmds-to-run-once)))))
-
-(add-hook 'incant-loop-command-functions #'tome-compat-run-once)
 
 (provide 'tome-compat-edit)
 ;;; tome-compat-edit.el ends here

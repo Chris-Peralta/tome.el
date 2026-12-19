@@ -10,10 +10,10 @@
 
 ;;; Code:
 
-(require 'incant-grammar)
+(require 'tome-engine)
 (require 'tome-vocabulary)
 
-;; The words of these tables are their slots' words (`incant-define-slot'),
+;; The words of these tables are their slots' words (`tome-define-slot'),
 ;; with a snapshot in the vocabulary file for measuring.
 
 (defcustom tome-symbols
@@ -79,19 +79,21 @@ Org source blocks use for them."
   "Plural scope words and the scopes they name.")
 
 (defun tome-words-letter-char (word)
-  "Return the character that grapheme WORD (a letter, digit or symbol
-word) names, or nil for \"special\"."
-  (if-let* ((s (or (alist-get (intern word) (incant-grammar--get 'letters))
-                   (cdr (assoc word tome-symbols)))))
-      (string-to-char s)
-    (when-let* ((n (alist-get (intern word) (incant-grammar--get 'numbers))))
-      (when (< n 10) (+ ?0 n)))))
+  "Return the character that grapheme WORD names, or nil for \"special\".
+WORD is a letter, digit or symbol word, or a base value, as a letter's
+character or a digit's integer."
+  (cond ((integerp word) (when (< -1 word 10) (+ ?0 word)))
+        ((when-let* ((s (or (tome-base 'letters word) (cdr (assoc word tome-symbols)))))
+           (string-to-char s)))
+        ((when-let* ((n (tome-base 'numbers word)))
+           (when (< n 10) (+ ?0 n))))
+        ((and (stringp word) (= (length word) 1)) (string-to-char word))))
 
 (defun tome-words-graphemes ()
   "Characters that have a grapheme word."
   (delq nil (mapcar #'tome-words-letter-char
-                    (append (incant-grammar--get 'slots 'letter) (mapcar #'car tome-symbols)
-                            (incant-grammar--get 'slots 'zero) (incant-grammar--get 'slots 'unit)))))
+                    (append (tome-vocabulary-get 'slots 'letter) (mapcar #'car tome-symbols)
+                            (tome-vocabulary-get 'slots 'zero) (tome-vocabulary-get 'slots 'unit)))))
 
 (defun tome-words-language (spoken)
   "The language name, as Org source blocks use, that SPOKEN names."

@@ -39,11 +39,11 @@ With CONTEXT, use the WORD inside the first occurrence of that text."
 (defun tome-test--say-on (word command &optional context)
   "Run COMMAND followed by the spoken hat of the token WORD.
 With CONTEXT, use the WORD inside the first occurrence of that text."
-  (incant-run-command (concat command " " (tome-test--hat-of word context))))
+  (tome-test-say (concat command " " (tome-test--hat-of word context))))
 
 (defun tome-test--say-between (action word1 position word2)
   "Run ACTION on the hat of WORD1, then POSITION and the hat of WORD2."
-  (incant-run-command (format "%s %s %s %s" action (tome-test--hat-of word1)
+  (tome-test-say (format "%s %s %s %s" action (tome-test--hat-of word1)
                                position (tome-test--hat-of word2))))
 
 (defmacro tome-test-tutorial (opener from to &rest body)
@@ -59,26 +59,10 @@ With CONTEXT, use the WORD inside the first occurrence of that text."
        (goto-char (point-min))
        (hatty-mode 1)
        (let ((tome-flash-duration 0)
-             (incant-state 'awake)
-             (incant--queue nil))
+             (tome-test-state 'awake))
          (unwind-protect (progn ,@body)
-           (cl-letf (((symbol-function 'incant--stop) #'ignore))
-             (incant-mode -1))
+           (tome-hats-disable)
            (kill-buffer))))))
-
-(ert-deftest tome-tutorial-opens-a-private-copy-with-hats ()
-  (cl-letf (((symbol-function 'incant--stop) #'ignore))
-    (save-window-excursion
-      (unwind-protect
-          (progn
-            (tome-tutorial)
-            (should (equal (buffer-name) "*tome tutorial*"))
-            (should-not buffer-file-name)
-            (should (search-forward "* READ A HAT" nil t))
-            (should incant-mode)
-            (should hatty-mode))
-        (incant-mode -1)
-        (kill-buffer "*tome tutorial*")))))
 
 (ert-deftest tome-tutorial-chuck-exercise ()
   (tome-test-tutorial tome-tutorial "This SURELY" "This SURELY"
@@ -112,7 +96,7 @@ With CONTEXT, use the WORD inside the first occurrence of that text."
     (tome-test--say-between "chuck" "apples" "and" "dates")
     (tome-test--say-between "take" "one" "and" "three")
     (should (equal (tome-test-selections) '("one" "three")))
-    (incant-run-command "chuck this")
+    (tome-test-say "chuck this")
     (tome-test--say-on "plums" "chuck head")
     (should (equal (buffer-string) "        figs\n        two four"))))
 
@@ -130,12 +114,12 @@ With CONTEXT, use the WORD inside the first occurrence of that text."
   (tome-test-tutorial tome-tutorial "Keep this" "Keep this"
     (transient-mark-mode 1)
     (search-forward "SO")
-    (incant-run-command "chuck this")
+    (tome-test-say "chuck this")
     (tome-test--say-on "Keep" "take")
-    (incant-run-command "post that")
+    (tome-test-say "post that")
     (should-not (region-active-p))
     (should (looking-back "Keep" nil))
-    (incant-run-command "change that")
+    (tome-test-say "change that")
     (insert "Save")
     (should (equal (buffer-string) "        Save this line but drop words."))))
 
@@ -143,34 +127,23 @@ With CONTEXT, use the WORD inside the first occurrence of that text."
   (tome-test-tutorial tome-tutorial "Dear team," "Dear team,"
     (transient-mark-mode 1)
     (end-of-line)
-    (incant-run-command "say thanks for the quick reply")
+    (tome-test-say "say thanks for the quick reply")
     (should (equal (buffer-string) "        Dear team, thanks for the quick reply"))
-    (incant-run-command "take that")
-    (incant-run-command "sentence see you soon")
+    (tome-test-say "take that")
+    (tome-test-say "sentence see you soon")
     (should (equal (buffer-string) "        Dear team, See you soon"))
-    (incant-run-command "say all done over take that")
+    (tome-test-say "say all done over take that")
     (should (equal (buffer-string) "        Dear team, See you soon all done"))
     (should (equal (buffer-substring (region-beginning) (region-end)) "all done"))))
-
-(ert-deftest tome-tutorial-dictation-mode-exercise ()
-  (tome-test-tutorial tome-tutorial "Notes:" "Notes:"
-    (let ((incant-speech-mode 'command)
-          (incant-dictation-available t))
-      (end-of-line)
-      (mapc #'incant-run-command '("dictation mode" "the build is green period" "ship it"))
-      (should (equal (buffer-string) "        Notes: the build is green. Ship it"))
-      (mapc #'incant-run-command '("scratch that" "command mode" "ship it"))
-      (should (equal (buffer-string) "        Notes: the build is green."))
-      (should (eq incant-speech-mode 'command)))))
 
 (ert-deftest tome-tutorial-numbers-exercise ()
   (tome-test-tutorial tome-tutorial "Order total" "Order total"
     (end-of-line)
-    (incant-run-command "number forty two")
-    (incant-run-command "twice")
+    (tome-test-say "number forty two")
+    (tome-test-say "twice")
     (should (equal (buffer-string) "        Order total: $4242"))
-    (incant-run-command "scratch that")
-    (incant-run-command "scratch that")
+    (tome-test-say "scratch that")
+    (tome-test-say "scratch that")
     (should (equal (buffer-string) "        Order total: $"))))
 
 (ert-deftest tome-tutorial-undo-exercise ()
@@ -178,18 +151,12 @@ With CONTEXT, use the WORD inside the first occurrence of that text."
     (let ((before (buffer-string)))
       (tome-test--say-on "worth" "chuck")
       (should-not (equal (buffer-string) before))
-      (incant-run-command "scratch that")
+      (tome-test-say "scratch that")
       (should (equal (buffer-string) before))
-      (incant-run-command "redo that")
+      (tome-test-say "redo that")
       (should-not (equal (buffer-string) before))
-      (incant-run-command "scratch that")
-      (should (equal (buffer-string) before))
-      (tome-test--say-on "worth" "chuck")
-      (goto-char (point-max))
-      (insert "x")
-      (let ((typed (buffer-string)))
-        (incant-run-command "scratch that")
-        (should (equal (buffer-string) typed))))))
+      (tome-test-say "scratch that")
+      (should (equal (buffer-string) before)))))
 
 (ert-deftest tome-tutorial-code-exercises ()
   (skip-unless (and (fboundp 'treesit-language-available-p) (treesit-language-available-p 'python)))
@@ -217,7 +184,7 @@ With CONTEXT, use the WORD inside the first occurrence of that text."
   (save-window-excursion
     (tome-tutorial)
     (unwind-protect
-        (let ((incant-state 'awake) (incant-speech-mode 'command) (this-command nil))
+        (let ((tome-test-state 'awake) (tome-test-speech-mode 'command) (this-command nil))
           (tome-test-from-timer "tutorial next")
           (should (looking-at "\\* START LISTENING"))
           (tome-test-from-timer "tutorial next" "tutorial previous")
@@ -233,7 +200,7 @@ With CONTEXT, use the WORD inside the first occurrence of that text."
 (ert-deftest tome-tutorial-lists-its-steps-and-goes-to-one ()
   (save-window-excursion
     (unwind-protect
-        (let ((incant-state 'awake) (incant-speech-mode 'command) (this-command nil))
+        (let ((tome-test-state 'awake) (tome-test-speech-mode 'command) (this-command nil))
           (tome-test-from-timer "tutorial list")
           (with-current-buffer "*tome tutorial steps*"
             (should (string-match-p "^  3  Take$" (buffer-string))))
@@ -249,3 +216,27 @@ With CONTEXT, use the WORD inside the first occurrence of that text."
     (should-error (tome-tutorial) :type 'user-error)
     (should-error (tome-tutorial-code) :type 'user-error)))
 
+
+(ert-deftest tome-tutorial-opens-a-private-copy-with-hats ()
+  (save-window-excursion
+    (unwind-protect
+        (progn
+          (tome-tutorial)
+          (should (equal (buffer-name) "*tome tutorial*"))
+          (should-not buffer-file-name)
+          (should (search-forward "* READ A HAT" nil t))
+          (should hatty-mode))
+      (tome-hats-disable)
+      (kill-buffer "*tome tutorial*"))))
+
+(ert-deftest tome-quitting-emacs-removes-the-tutorials-hats ()
+  (save-window-excursion
+    (tome-tutorial)
+    (unwind-protect
+        (progn
+          (should hatty-mode)
+          (run-hooks 'kill-emacs-hook)
+          (should-not global-hatty-mode)
+          (should-not hatty-mode))
+      (tome-hats-disable)
+      (kill-buffer "*tome tutorial*"))))

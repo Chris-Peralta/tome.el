@@ -47,24 +47,12 @@
     (tome-test-from-timer "scratch that")
     (should (equal (buffer-string) "beta gamma\n"))
     (tome-test-from-timer "scratch that")
-    (should (equal (buffer-string) tome-test--text))
-    (tome-test-from-timer "scratch that")
     (should (equal (buffer-string) tome-test--text))))
 
-(ert-deftest tome-nope-after-keyboard-edit-refuses ()
+(ert-deftest tome-scratch-that-undoes-a-command-while-a-region-is-active ()
   (tome-test-with-buffer tome-test--text tome-test--hats
-    (tome-test-from-timer "chuck air")
-    (goto-char (point-max))
-    (insert "typed")
-    (let ((before (buffer-string)))
-      (tome-test-from-timer "scratch that")
-      (should (equal (buffer-string) before)))))
-
-(ert-deftest tome-nope-restores-point-after-take ()
-  (tome-test-with-buffer tome-test--text tome-test--hats
-    (goto-char 3)
-    (tome-test-from-timer "take gust" "scratch that")
-    (should (= (point) 3))
+    (transient-mark-mode 1)
+    (tome-test-from-timer "chuck air" "take gust" "scratch that")
     (should (equal (buffer-string) tome-test--text))))
 
 (ert-deftest tome-acts-in-selected-window-buffer ()
@@ -83,10 +71,10 @@
 (ert-deftest tome-asleep-ignores-commands-until-wake ()
   (tome-test-with-buffer tome-test--text tome-test--hats
     (tome-test-from-timer "sleep now" "chuck air" "scratch that")
-    (should (eq incant-state 'asleep))
+    (should (eq (tome-state) 'asleep))
     (should (equal (buffer-string) tome-test--text))
     (tome-test-from-timer "wake up" "chuck air")
-    (should (eq incant-state 'awake))
+    (should (eq (tome-state) 'awake))
     (should (equal (buffer-string) "beta gamma\n"))))
 
 (ert-deftest tome-voice-commands-run-command-hooks ()
@@ -117,37 +105,32 @@
   (tome-test-with-buffer tome-test--text tome-test--hats
     (let ((tome-flash-duration 0.05)
           (this-command 'query-replace))
-      (incant-execute "chuck air")
-      (incant-execute "chuck gust")
+      (tome-test-say "chuck air")
+      (tome-test-say "chuck gust")
       (should (equal (buffer-string) "beta\n")))))
 
-(ert-deftest tome-phrases-run-the-commands-the-helper-heard ()
-  (tome-test-with-buffer tome-test--text tome-test--hats
-    (let ((this-command 'query-replace))
-      (incant-execute "chuck air" (incant-parse-said "chuck gust" 'awake))
-      (should (equal (buffer-string) "alpha beta\n")))))
+(ert-deftest tome-a-deletion-pauses-to-flash-only-from-the-command-loop ()
+  (let ((pauses 0))
+    (cl-letf (((symbol-function 'sleep-for) (lambda (&rest _) (cl-incf pauses))))
+      (tome-test-with-buffer tome-test--text tome-test--hats
+        (let ((tome-flash-duration 0.05))
+          (let ((this-command 'query-replace))
+            (tome-test-say "chuck air"))
+          (should (= pauses 0))
+          (tome-test-from-timer "chuck gust")
+          (should (= pauses 1)))))))
 
 (ert-deftest tome-phrases-under-a-transient-map-run-at-once ()
   (tome-test-with-buffer tome-test--text tome-test--hats
     (let ((overriding-terminal-local-map (define-keymap "<t>" #'ignore)))
-      (incant-execute "chuck air")
+      (tome-test-say "chuck air")
       (should (equal (buffer-string) "beta gamma\n")))))
-
-(ert-deftest tome-phrases-that-are-not-commands-run-no-command ()
-  (tome-test-with-buffer tome-test--text tome-test--hats
-    (let ((commands 0))
-      (add-hook 'pre-command-hook (lambda () (when (eq this-command 'incant-voice-command) (cl-incf commands)))
-                nil t)
-      (tome-test-from-timer "hello there")
-      (should (= commands 0))
-      (tome-test-from-timer "chuck air")
-      (should (= commands 1)))))
 
 (ert-deftest tome-typed-phrases-run-as-voice-commands ()
   (tome-test-with-buffer tome-test--text tome-test--hats
     (let ((seen nil))
       (add-hook 'post-command-hook (lambda () (push (buffer-string) seen)) nil t)
-      (funcall-interactively #'incant-run-command "chuck air")
+      (funcall-interactively #'tome-test-say "chuck air")
       (tome-test--command-loop)
       (should (member "beta gamma\n" seen)))))
 
@@ -255,15 +238,9 @@
     (tome-test-from-timer "post blue bomb")
     (should (equal (tome-test-selections) '(11)))))
 
-(ert-deftest tome-scratch-that-drops-the-cursors-a-list-made ()
-  (tome-test-with-buffer tome-test--text tome-test--hats
-    (goto-char 7)
-    (tome-test-from-timer "post air and gust" "scratch that")
-    (should (equal (tome-test-selections) '(7)))))
-
 (ert-deftest tome-every-spoken-command-is-defined-and-documented ()
-  (let* ((meanings (incant-grammar--get 'meanings))
-         (slots (incant-grammar-slots))
+  (let* ((meanings (tome-vocabulary-get 'meanings))
+         (slots (tome-slots))
          (actions (mapcan (lambda (s) (copy-sequence (cdr (assoc s slots)))) (alist-get 'actions meanings)))
          (commands (append '("wake" "cancel cancel")
                            (mapcan (lambda (h)
@@ -272,6 +249,6 @@
                                        (list (cdr h))))
                                    (alist-get 'commands meanings)))))
     (dolist (a actions)
-      (should (documentation (plist-get (incant--action a) :function))))
+      (should (documentation (plist-get (tome--action a) :function))))
     (dolist (c commands)
-      (should (documentation (plist-get (incant--command c) :function))))))
+      (should (documentation (plist-get (tome--command c) :function))))))

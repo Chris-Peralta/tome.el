@@ -15,9 +15,8 @@
 (require 'cl-lib)
 (require 'hatty)
 (require 'tome-compat-edit)
-(require 'incant-grammar)
 (require 'tome-words)
-(require 'incant-record)
+(require 'tome-registry)
 
 (defgroup tome-hats nil "The hats Tome draws." :group 'tome)
 
@@ -28,9 +27,12 @@
   '((((background dark)) :foreground "#e0e0e0") (t :foreground "#8a6d3b"))
   "Hat color \"user color four\".")
 
+(defvar tome-hats--saved nil
+  "hatty's shapes and colors, as (SHAPES . COLORS), before Tome changed them.")
+
 (defun tome-hats--set-style (symbol value)
   (set-default symbol value)
-  (when (and (bound-and-true-p incant-mode) (fboundp 'tome-hats-apply-styles))
+  (when (and tome-hats--saved (fboundp 'tome-hats-apply-styles))
     (tome-hats-apply-styles)))
 
 (defcustom tome-hats t
@@ -85,9 +87,9 @@ measured; yours are not.  Tome's names cover every shape hatty has."
   "Names of hat styles as an alist of (NAME . STYLE): the words of the
 vocabulary's SLOT, each naming the style STYLE-OF gives for it, but those
 OWN, the user's alist, renames or removes, then OWN's other names."
-  (let ((own (mapcar (pcase-lambda (`(,name . ,style)) (cons (incant-grammar-normalize name) style)) own)))
+  (let ((own (mapcar (pcase-lambda (`(,name . ,style)) (cons (tome-normalize name) style)) own)))
     (append (seq-keep (lambda (word) (unless (assoc word own) (cons word (funcall style-of word))))
-                      (incant-grammar--get 'slots slot))
+                      (tome-vocabulary-get 'slots slot))
             (seq-filter #'cdr own))))
 
 (defun tome-hats-color-names ()
@@ -124,9 +126,6 @@ each's first name, then the shape's unless it is plain."
               (s (if shape (tome-hats--shape shape) 'default)))
     (tome-hats-style-name c s)))
 
-(defvar tome-hats--saved nil
-  "hatty's shapes and colors, as (SHAPES . COLORS), before Tome changed them.")
-
 (defun tome-hats-apply-styles ()
   "Draw the plain shape and `tome-hat-shapes' in `tome-hat-colors'
 and `tome-hat-extra-colors', those of them that have a name, and let
@@ -145,16 +144,7 @@ the grammar name only those, or none when `tome-hats' is nil."
                                         (mapcar (lambda (c) (cons c (intern (format "tome-hat-%s" c))))
                                                 tome-hat-extra-colors))
                                 (tome-hats-color-names))))
-  (incant-grammar-set-runtime-slot
-   "shape" (and tome-hats (seq-keep (pcase-lambda (`(,name . ,shape)) (and (assq shape hatty-shapes) name))
-                                       (tome-hats-shape-names))))
-  (incant-grammar-set-runtime-slot
-   "color" (and tome-hats (seq-keep (pcase-lambda (`(,name . ,color)) (and (assq color hatty-colors) name))
-                                       (tome-hats-color-names))))
-  (let ((copies (mapcar (lambda (c) (symbol-name (car c))) (incant-grammar--get 'copies))))
-    (if tome-hats
-        (incant-grammar-unset-runtime-slots copies)
-      (dolist (copy copies) (incant-grammar-set-runtime-slot copy nil))))
+  (tome-words-changed)
   (global-hatty-mode -1)
   (when tome-hats
     (global-hatty-mode 1)))
@@ -164,18 +154,20 @@ the grammar name only those, or none when `tome-hats' is nil."
   (when tome-hats--saved
     (setq hatty-shapes (car tome-hats--saved)
           hatty-colors (cdr tome-hats--saved)
-          tome-hats--saved nil))
-  (incant-grammar-unset-runtime-slots
-   (append '("shape" "color") (mapcar (lambda (c) (symbol-name (car c))) (incant-grammar--get 'copies)))))
+          tome-hats--saved nil)
+    (tome-words-changed)))
 
 (defun tome-hats-enable ()
   "Apply Tome's hat styles and draw hats in every window, unless
 `tome-hats' is nil."
-  (tome-hats-apply-styles))
+  (tome-hats-apply-styles)
+  ;; Before a voice front end stops.
+  (add-hook 'kill-emacs-hook #'tome-hats-clear-screen -50))
 
 (defun tome-hats-disable ()
   "Stop drawing hats and give hatty back its own styles."
   (global-hatty-mode -1)
+  (remove-hook 'kill-emacs-hook #'tome-hats-clear-screen)
   (tome-hats-restore-styles))
 
 (defun tome-hats-clear-screen ()
@@ -222,7 +214,7 @@ so they move with edits like real ones and are never reallocated.")
   (with-current-buffer (marker-buffer marker)
     (save-excursion
       (goto-char marker)
-      (if (memq (char-syntax (char-after)) '(?w ?_))
+      (if (and (char-after) (memq (char-syntax (char-after)) '(?w ?_)))
           (cons (progn (skip-syntax-backward "w_") (point-marker))
                 (progn (goto-char marker) (skip-syntax-forward "w_") (point-marker)))
         (cons (point-marker) (copy-marker (1+ marker)))))))
@@ -296,9 +288,29 @@ being the color, then the shape unless plain."
                       (tome-compat-hats))))
 
 (defun tome-hats--record (dir)
-  (incant-record-write dir "hats.json" (json-serialize (vconcat (mapcar #'vconcat (tome--hat-map))))))
+  "Write the current buffer's hats to hats.json in DIR."
+  (let ((json (json-serialize (vconcat (mapcar #'vconcat (tome--hat-map))))))
+    (with-temp-file (expand-file-name "hats.json" dir) (insert json))))
 
-(add-hook 'incant-record-functions #'tome-hats--record)
+(defun tome-hats--slot-words (slot words)
+  "While Tome's styles are applied, what WORDS, a function, returns, or
+nothing without hats; otherwise the vocabulary's words of SLOT."
+  (if tome-hats--saved
+      (and tome-hats (funcall words))
+    (tome-vocabulary-get 'slots slot)))
+
+(tome-define-slot "shape"
+  :words (lambda () (tome-hats--slot-words
+                     'shape (lambda () (seq-keep (pcase-lambda (`(,name . ,shape)) (and (assq shape hatty-shapes) name))
+                                                 (tome-hats-shape-names))))))
+(tome-define-slot "color"
+  :words (lambda () (tome-hats--slot-words
+                     'color (lambda () (seq-keep (pcase-lambda (`(,name . ,color)) (and (assq color hatty-colors) name))
+                                                 (tome-hats-color-names))))))
+(pcase-dolist (`(,copy . ,original) (tome-vocabulary-get 'copies))
+  (tome-define-slot (symbol-name copy)
+    :words (lambda () (tome-hats--slot-words (intern original)
+                                             (lambda () (tome-vocabulary-get 'slots (intern original)))))))
 
 (provide 'tome-hats)
 ;;; tome-hats.el ends here

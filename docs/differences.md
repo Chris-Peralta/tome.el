@@ -115,8 +115,8 @@ any new commands have been chosen to limit mishearings and performance.
 | git stage, git no stage, git restore | the editor's source control | git itself, on the hunks the target's lines touch, in a saved file; remap the commands for diff-hl or magit |
 | git accept | accepts the conflict's change | keeps the side of the conflict the target is in, with smerge |
 | force python | sets the language everywhere | sets it for the current buffer, and only for languages Emacs has a mode for |
-| scratch that | undoes the last thing you dictated | undoes the last voice command in every buffer it changed, and won't do anything if you've typed in one of them since |
-| redo that | (Talon) redoes the last undo | redoes the last "scratch that" in every buffer it changed, until you say another command |
+| scratch that | undoes the last thing you dictated | with leyline, undoes the last voice command in every buffer it changed and puts point back, refusing once you've typed in one of them since; without it, undoes the last change, as `undo-only` does |
+| redo that | (Talon) redoes the last undo | redoes the last "scratch that"; with leyline in every buffer it changed, until you say another command |
 | math | (Talon) op plus, heard where the language has the operator | heard everywhere, refusing where the language has none of that name; Emacs Lisp gets a form, (+ ) |
 | put | (Talon) one or more keywords | one keyword |
 | phrase | (Talon) each language's own commands, as "self taught" and "state if let some" | words of every language's table, said alone: "self dot", "if let some" |
@@ -128,7 +128,7 @@ any new commands have been chosen to limit mishearings and performance.
 | recent list | in a window | in the echo area, the last ten |
 | copy to vocab | teaches the recognizer the word | types the word when you say it, as a replacement, since the dictation model can't learn words |
 | split grow, split shrink, split widen, split narrow | (Talon) | five lines or columns, or as many as you say |
-| command history | (Talon) a list on screen | the *incant heard* buffer, with how each command went |
+| command history | (Talon) a list on screen | the voice front end's list of what it heard, with how each command went |
 | help voxmacs | help cursorless, a cheat sheet in the browser | a help buffer of every action and command; "help alphabet", "help symbols", "help formatters", "help scopes", "help keys", "help pairs", "help operators", "help reserved" and "help snip" list those words, code words as typed in the language at point; M-x tome-help-functions lists the common functions, methods and libraries |
 | debug start | (Talon) the editor's debugger | edebug on the function at point in Emacs Lisp, gdb elsewhere; remap tome-debug-start for dape |
 | scroll up, scroll down | (Talon) scroll by the mouse wheel | half a window, or as many lines as you say; "page up" and "page down" are keys |
@@ -183,9 +183,9 @@ commands. Commands that run Lisp are `phony-defun`s, not .talon files:
 one on targets takes `tome-target` for `<user.cursorless_target>`
 and `tome-destination` for `<user.cursorless_destination>`, and
 calls `tome-command`, `tome-get-text`, `tome-insert` and the
-others for Cursorless's actions of those names. `incant-define-commands` takes `:when` with a mode, for
+others for Cursorless's actions of those names. `tome-define-commands` takes `:when` with a mode, for
 commands heard only while it is on, `tome-define-actions` does the
-same for actions, and `incant-define-family` makes a mode's keymap, or
+same for actions, and `tome-define-family` makes a mode's keymap, or
 a list of its commands, into commands, as "merge" does for smerge. A
 `[remap ...]` binding points "git stage", "step in" and the other
 version control and debugger words at another package's commands.

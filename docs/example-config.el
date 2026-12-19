@@ -4,6 +4,9 @@
 ;; use-package's :custom both apply these at once, even while Tome
 ;; is listening; plain `setq' only works before Tome loads.
 ;;
+;; incant.el hears Tome's words once this names it.
+(setopt incant-command-set 'tome)
+
 ;; The shipped words were picked by measuring recognition accuracy.
 ;; A word you choose may be heard less reliably, or mistaken for another
 ;; command, so prefer words that sound unlike the rest of the vocabulary.
@@ -87,17 +90,17 @@
 
 ;; Commands heard only in some buffers, here Org's.  A table's name, the
 ;; first argument, is what a later call replaces.
-(with-eval-after-load 'incant
-  (incant-define-commands 'my-org-commands
-                           '(("to do" org-todo :edits t)
-                             ("archive tree" org-archive-subtree :edits t)
-                             ("next heading" org-next-visible-heading :count t))
-                           :when 'org-mode))
+(with-eval-after-load 'tome
+  (tome-define-commands 'my-org-commands
+                        '(("to do" org-todo :edits t)
+                          ("archive tree" org-archive-subtree :edits t)
+                          ("next heading" org-next-visible-heading :count t))
+                        :when 'org-mode))
 
 ;; Every command in a mode's keymap, said with a word in front: in
 ;; Dired, `dired-do-rename' is "dired do rename".
-(with-eval-after-load 'incant
-  (incant-define-family "dired" 'dired-mode "dired-"))
+(with-eval-after-load 'tome
+  (tome-define-family "dired" 'dired-mode "dired-"))
 
 ;; Code scopes in a language the shipped node types miss: Nix's
 ;; attribute sets are maps ("take map").
@@ -213,6 +216,28 @@
 ;; phony's recognition engine, so Talon stops hearing your phony
 ;; commands.  Set this before `incant-mode' turns on.
 (setopt incant-phony-engine nil)
+
+;;; leyline
+
+;; leyline.el, a package of its own, runs each voice command the way a
+;; typed command runs.  Without it Tome uses Emacs's own undo and
+;; prompts.  With it:
+;; - "scratch that" undoes the whole last voice command in every buffer
+;;   it changed and puts point back, and refuses if you typed since.
+;; - A command that opens a prompt finishes before the rest of what you
+;;   said runs, so "run rename file then save all" saves after the rename.
+;; - Incant hears that a command ran only once its prompt is answered.
+;; Each line stands alone, except that the undo pair undoes only what
+;; `tome-edit-function' records: keep the three together.
+(setopt tome-call-function           #'leyline-call
+        tome-prompt-function         #'leyline-prompt
+        tome-keys-function           #'leyline-next
+        tome-call-with-text-function #'leyline-call-with-text
+        tome-edit-function           #'leyline-undoable
+        tome-undo-function           #'leyline-undo
+        tome-redo-function           #'leyline-redo)
+(add-hook 'leyline-command-functions #'tome-run-once)
+(setopt incant-run-function #'leyline-run)
 
 ;;; Microphone
 

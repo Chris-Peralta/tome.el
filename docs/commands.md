@@ -96,7 +96,7 @@ action on the selection or the cursor.
 | `mixed mode` | Run commands, and type anything else said. |
 | `force <language>` | Edit the selected buffer as language, as inside a code block. |
 | `clear language mode` | Go back to the selected buffer's own language. |
-| `scratch that` | Undo the last voice command, in every buffer it changed. |
+| `scratch that` | Undo the last voice command. |
 | `redo that` | Redo what "scratch that" undid. |
 | `repeat that [<small> [times]]` | Run the last command once more, or count more times. |
 | `again` | Run the last command once more. |
@@ -205,7 +205,7 @@ action on the selection or the cursor.
 | `widen buffer` | Call `widen`. |
 | `tutorial resume` | Call `tome-tutorial-resume`. |
 | `tutorial list` | Call `tome-tutorial-list`. |
-| `command history` | Call `incant-heard`. |
+| `command history` | Call `tome-show-history`. |
 | `help voxmacs` | Call `tome-help`. |
 | `help alphabet` | Call `tome-help-alphabet`. |
 | `help symbols` | Call `tome-help-symbols`. |

@@ -113,7 +113,7 @@ go run ./cmd/bakeoff -commands "$tome" -config "$(cat tools/bakeoff/chosen)" \
    `tools/phony-export.sh`, and add or update a case in
    `grammar/conformance.json`.
 2. If the word names an action or command, rename its
-   `tome-define-action` or `incant-define-command` to the new words,
+   `tome-define-action` or `tome-define-command` to the new words,
    then run `tools/docs.sh`.
 3. Update [differences.md](differences.md) when the word
    now differs from Cursorless or Talon, or no longer does.

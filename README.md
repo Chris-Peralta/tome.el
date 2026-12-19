@@ -26,10 +26,9 @@ Emacs native.
    commands: the template each matched, its words and values, and what
    the grammar's meanings make of them. incant.el runs and talks to it
    (Incant's README says how).
-2. Tome reads each command's targets, resolves the hats, and edits the
-   buffer as one undo step. Each phrase runs as an Emacs command,
-   `incant-voice-command`, so command hooks run and keyboard macros
-   record it. While another command waits for input, as
+2. Tome reads each command's targets, resolves the hats, and makes
+   each edit one undo step. incant.el runs each phrase as an Emacs command,
+   so command hooks run and keyboard macros record it. While another command waits for input, as
    `query-replace` does, a key sequence is half typed or a transient
    menu is open, the phrase runs right away instead.
 
@@ -144,10 +143,11 @@ practice text.
   ```
 
   "shout air and blue bomb" upcases both tokens, as one command that
-  "scratch that" undoes, however many edits it makes. A target that
-  names nothing refuses the command. `(incant-undo)` and
-  `(incant-redo)` do what "scratch that" and "redo that" do, as Talon's
-  `edit.undo` and `edit.redo`.
+  "scratch that" undoes (with leyline, however many buffers it changes).
+  A target that names nothing refuses the command. `(funcall
+  tome-undo-function)` and `(funcall tome-redo-function)` do what
+  "scratch that" and "redo that" do, as Talon's `edit.undo` and
+  `edit.redo`.
 
   Provide `tome-target` yourself and your targets replace Tome's,
   in its actions too, as a capture of yours replaces community's in
@@ -225,18 +225,17 @@ hatty, cursorfree, multiple-cursors and phony (4.2.0 or later) come from
 [MELPA](https://melpa.org/#/getting-started), so add it to your archives
 and run `M-x package-refresh-contents` first.
 
-1. Install incant.el and Tome with your package manager. Installed,
-   Tome loads with incant.el.
+1. Install incant.el and Tome with your package manager.
 
    ```elisp
    ;; straight.el, with or without use-package
    (straight-use-package '(incant :host github :repo "Chris-Peralta/incant.el"))
    (straight-use-package
-    '(tome :host github :repo "Chris-Peralta/tome.el" :files ("*.el" "tome-tutorial.*")))
+    '(tome :host github :repo "Chris-Peralta/tome.el" :files ("*.el" "tome-tutorial.*" ("grammar" "grammar/vocabulary.json"))))
 
    ;; elpaca
    (elpaca (incant :host github :repo "Chris-Peralta/incant.el"))
-   (elpaca (tome :host github :repo "Chris-Peralta/tome.el" :files ("*.el" "tome-tutorial.*")))
+   (elpaca (tome :host github :repo "Chris-Peralta/tome.el" :files ("*.el" "tome-tutorial.*" ("grammar" "grammar/vocabulary.json"))))
 
    ;; use-package with :vc (Emacs 30+)
    (use-package incant :vc (:url "https://github.com/Chris-Peralta/incant.el" :rev :newest))
@@ -256,7 +255,38 @@ and run `M-x package-refresh-contents` first.
    asks whether to add the optional dictation model (480 MB, 1 GB of
    memory).
 
-3. `M-x tome-tutorial`.
+3. Name Tome as the command set incant.el hears:
+
+   ```elisp
+   (setopt incant-command-set 'tome)
+   ```
+
+4. `M-x incant-mode` starts listening.
+
+5. `M-x tome-tutorial`.
+
+### leyline, if you want it
+
+[leyline](https://github.com/Chris-Peralta/leyline.el) runs each voice
+command the way a typed command runs (its
+[Why use this](https://github.com/Chris-Peralta/leyline.el#why-use-this)
+says what that fixes). Without it Tome uses Emacs's own undo and
+prompts. Any line may be left out, the rest keeping Emacs's own
+behaviour, except that the undo pair undoes only what
+`tome-edit-function` records, so keep the three together:
+
+```elisp
+(use-package leyline :vc (:url "https://github.com/Chris-Peralta/leyline.el" :rev :newest))
+(setq tome-call-function           #'leyline-call            ; calls run as commands, in order
+      tome-prompt-function         #'leyline-prompt          ; "run" opens M-x before the rest runs
+      tome-keys-function           #'leyline-next            ; "key" presses go ahead of what waits
+      tome-call-with-text-function #'leyline-call-with-text  ; dictated text typed into a prompt
+      tome-edit-function           #'leyline-undoable        ; an edit is one step in every buffer
+      tome-undo-function           #'leyline-undo            ; "scratch that" undoes it everywhere
+      tome-redo-function           #'leyline-redo)           ; "redo that" redoes it
+(add-hook 'leyline-command-functions #'tome-run-once)       ; multiple cursors run them once
+(setopt incant-run-function #'leyline-run)                  ; Incant hears done once a prompt is answered
+```
 
 Incant's README covers its commands from the shell, where it keeps its
 config and log, and what Linux and macOS ask of it.
@@ -270,23 +300,25 @@ config and log, and what Linux and macOS ask of it.
 - `tools/scripts/`: the Go that writes the scripts of its sets that are
   not sampled.
 - `docs/`: its commands and differences.
-- `test/`: ERT tests, a fake helper, and `parses.eld`, the parses the
-  tests replay.
+- `test/`: ERT tests and `commands.eld`, the commands incant.el handed
+  Tome for each phrase they say, which they replay; `test/incant/`
+  holds the tests of Tome with incant.el, and `parses.eld`, the parses
+  they replay.
 
 ## Building and testing
 
 ```sh
 tools/check.sh    # Tome's own tests, then its compatibility with incant.el and Incant
-tools/ert.sh      # its own ERT suite, which starts no Incant
-tools/compat.sh   # every test through the Incant incant.el pins; -record rewrites test/parses.eld
+tools/ert.sh      # its own ERT suite, which loads neither incant.el nor Incant
+tools/compat.sh   # every test through incant.el and the Incant it pins; -record rewrites the records
 ```
 
-Tome requires the incant.el commit `tools/incant-el.pin` names, and
-through it the Incant release incant.el pins; `tools/incant-el.sh` and
-`tools/incant-source.sh` fetch them into `.deps/`, or name the
-checkouts in `INCANT_EL_SOURCE` and `INCANT_SOURCE`. Tome's own tests
-replay the parses `test/parses.eld` records; `tools/compat.sh` checks
-each against that Incant. The recognizer regression on the committed
+Tome's own tests need only its dependencies: each phrase a test says
+runs the commands `test/commands.eld` records through `tome-run`.
+`tools/compat.sh` runs Tome as incant.el's command set, with the
+incant.el checkout `INCANT_EL_SOURCE` names, and through it the Incant
+release incant.el pins (`tools/incant-source.sh` fetches its source,
+or name a checkout in `INCANT_SOURCE`), checking both records. The recognizer regression on the committed
 clips runs with Incant's tools: `"$(tools/incant-source.sh)"/tools/regression.sh .`.
 The end to end sessions and the bake-off are Incant's tools too, run
 on this directory.
@@ -297,13 +329,13 @@ words, with [uv](https://docs.astral.sh/uv/): `uv run tools/anki.py`.
 ## Dependencies
 
 - [Emacs](https://www.gnu.org/software/emacs/) 30+, for built-in tree-sitter.
-- [incant.el](https://github.com/Chris-Peralta/incant.el): hears the commands through Incant.
+- [incant.el](https://github.com/Chris-Peralta/incant.el) (to hear it; not a dependency of the package): hears the commands through Incant.
 - [phony.el](https://github.com/ErikPrantare/phony.el): the grammar and user commands.
 - [hatty.el](https://github.com/ErikPrantare/hatty.el): allocates and draws the hats.
 - [cursorfree.el](https://github.com/ErikPrantare/cursorfree.el) (cursorfree-core only): the editing actions, such as take, chuck, bring, move and swap.
 - [multiple-cursors.el](https://github.com/magnars/multiple-cursors.el): a cursor per target for lists and "every", as in "take air and bomb".
 - Go (tests only): Tome's script writers, on Incant's packages.
-- Python 3 (tests only): runs the fake helper for the bridge tests.
+- Python 3 (tests only): runs incant.el's fake helper for the bridge tests.
 
 ## License
 

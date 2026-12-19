@@ -33,7 +33,7 @@
   "Read EVENTS in a command loop of its own, which, unlike a keyboard
 macro's, can record a keyboard macro.  A string is a phrase."
   (setq unread-command-events
-        (append (mapcar (lambda (e) (if (stringp e) (list 'incant-say e) e)) events) '(tome-test-exit)))
+        (append (mapcar (lambda (e) (if (stringp e) (tome-ert-event e) e)) events) '(tome-test-exit)))
   (recursive-edit))
 
 (ert-deftest tome-date-and-timestamp-insert ()
@@ -76,7 +76,7 @@ macro's, can record a keyboard macro.  A string is a phrase."
       (cl-letf (((symbol-function 'message)
                  (lambda (fmt &rest args) (when fmt (push (apply #'format fmt args) messages)))))
         (tome-test-from-timer "phones line"))
-      (should (member "incant: No homophone in \"dog\"" messages))
+      (should (tome-test-reported-p "No homophone in \"dog\"" messages))
       (should (equal (buffer-string) "dog\n")))))
 
 (ert-deftest tome-macros-record-keys-and-phrases ()
@@ -89,36 +89,22 @@ macro's, can record a keyboard macro.  A string is a phrase."
       (execute-kbd-macro (kbd "C-x e"))
       (should (equal (buffer-string) "x5y5y5y\n")))))
 
-(ert-deftest tome-macros-record-the-words-heard ()
-  "A macro holds what was said, not the helper's reading of it, so it
-is said again where it is played, and saved as words."
+(ert-deftest tome-a-saved-macro-plays-after-a-restart ()
   (tome-test-at "x\n" "\n"
-    (let ((last-kbd-macro nil) (kmacro-ring nil))
-      (tome-test--live "macro record"
-                          (list 'incant-say "number five" (list :said (incant-parse-said "number five" 'awake)))
-                          "macro stop")
-      (should (equal (buffer-string) "x5\n"))
-      (should (equal (seq-filter #'consp last-kbd-macro) '((incant-say "number five")))))))
+    (let ((tome--macros (list (cons "five" (vector (tome-command-event '(:command "number" :text "5")))))))
+      (tome-events-mode -1)
+      (unwind-protect (tome-test-from-timer "macro play five")
+        (tome-events-mode 1))
+      (should (equal (buffer-string) "x5\n")))))
 
-(ert-deftest tome-macros-save-and-load ()
-  (tome-test-at "x\n" "\n"
-    (let ((tome--macros nil) (last-kbd-macro nil) (kmacro-ring nil)
-          (tome-macros-file (make-temp-file "tome-macros")))
-      (unwind-protect
-          (progn
-            (tome-test--live "macro record" "number five" "macro stop"
-                                "macro save as twice over" "number one" "macro play twice over")
-            (should (equal (buffer-string) "x515\n"))
-            (should-not (incant-parse "macro play other" 'awake))
-            (with-temp-file tome-macros-file
-              (prin1 (cons '("older" "spell air") tome--macros) (current-buffer)))
-            (setq tome--macros nil)
-            (incant-grammar-set-runtime-slot "macro" nil)
-            (tome-load-macros)
-            (tome-test--live "macro play twice over" "macro play older")
-            (should (equal (buffer-string) "x5155a\n")))
-        (delete-file tome-macros-file)
-        (incant-grammar-set-runtime-slot "macro" nil)))))
+(ert-deftest tome-macros-replay-a-phrase-with-the-hats-there-now ()
+  (tome-test-with-buffer "alpha bravo gamma\nbravo\n" '(("blue" ?b 7))
+    (let ((last-kbd-macro nil) (kmacro-ring nil))
+      (tome-test--live "macro record" "chuck blue bomb" "macro stop")
+      (should (equal (buffer-string) "alpha gamma\nbravo\n"))
+      (setq tome-hats-test-map '(("blue" ?b 13)))
+      (execute-kbd-macro last-kbd-macro)
+      (should (equal (buffer-string) "alpha gamma\n")))))
 
 (ert-deftest tome-source-nothing-and-clip ()
   (tome-test-at "alpha bravo\n" "bravo"

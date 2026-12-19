@@ -13,12 +13,12 @@
 
 (defun tome-tutorial--open (file name mode)
   "Show a fresh copy of FILE in buffer NAME with major MODE and return it.
-Turns on `incant-mode' so the copy has hats a command can name, and
-refuses when `tome-hats' is off."
+Draws hats, so the copy has hats a command can name, and refuses when
+`tome-hats' is off."
   (unless tome-hats
     (user-error "The tutorial names hats; turn on `tome-hats' first"))
-  (unless (bound-and-true-p incant-mode)
-    (incant-mode 1))
+  (unless tome-hats--saved
+    (tome-hats-enable))
   (let ((buffer (get-buffer-create name)))
     (with-current-buffer buffer
       (let ((inhibit-read-only t))
@@ -32,7 +32,9 @@ refuses when `tome-hats' is off."
 (defun tome-tutorial ()
   "Start the Tome tutorial in a private buffer, with hats shown."
   (interactive)
-  (switch-to-buffer (tome-tutorial--open "tome-tutorial.txt" tome-tutorial--buffer #'text-mode)))
+  (switch-to-buffer (tome-tutorial--open "tome-tutorial.txt" tome-tutorial--buffer #'text-mode))
+  (unless tome-engine-started
+    (message "Start your voice front end to say the tutorial's commands")))
 
 (defvar tome-tutorial--step nil
   "The heading of the tutorial step shown last, for `tome-tutorial-resume'.")
@@ -122,7 +124,7 @@ refuses when `tome-hats' is off."
                                #'python-ts-mode
                              #'python-mode))))
 
-(incant-define-commands
+(tome-define-commands
  'tutorial '(("tutorial next" tome-tutorial-next)
              ("tutorial previous" tome-tutorial-previous)
              ("tutorial restart" tome-tutorial-restart))

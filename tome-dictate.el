@@ -12,8 +12,7 @@
 ;;; Code:
 
 (require 'subr-x)
-(require 'incant-grammar)
-(require 'incant-actions)
+(require 'tome-registry)
 
 (defvar tome-dictate--formatters nil
   "Alist of (WORD FUNCTION . PROPERTIES), from `tome-define-formatter'.")
@@ -132,7 +131,7 @@ around the inserted text."
 (defun tome-dictate-add-replacement (spoken written)
   "Type WRITTEN wherever dictation hears SPOKEN, from now on."
   (let ((all (tome-dictate-replacements)))
-    (setf (alist-get (incant-grammar-normalize spoken) all nil nil #'equal) written)
+    (setf (alist-get (tome-normalize spoken) all nil nil #'equal) written)
     (setq tome-dictate--replacements all)
     (tome-write-saved tome-replacements-file all)))
 
@@ -157,7 +156,7 @@ alone before it.")
 (defun tome-dictate--forget-next ()
   (setq tome-dictate-next nil))
 
-(add-hook 'incant-speech-mode-change-hook #'tome-dictate--forget-next)
+(add-hook 'tome-speech-mode-change-hook #'tome-dictate--forget-next)
 
 (defcustom tome-punctuation
   '(("comma" . ",") ("period" . ".") ("full stop" . ".") ("question mark" . "?")

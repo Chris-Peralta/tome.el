@@ -209,7 +209,7 @@ as | in both, at the end when BEFORE has none."
   (let (said)
     (cl-letf (((symbol-function 'message) (lambda (fmt &rest args) (push (apply #'format fmt args) said))))
       (tome-test--in "c" "" "import jason"))
-    (should (member "incant: c has no library \"jason\"" said))))
+    (should (tome-test-reported-p "c has no library \"jason\"" said))))
 
 (ert-deftest tome-code-names-default-to-snake-case-in-mixed-mode ()
   (let ((tome-code-languages (copy-alist tome-code-languages))

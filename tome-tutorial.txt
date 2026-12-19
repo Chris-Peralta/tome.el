@@ -304,11 +304,9 @@ after typing is what you typed.
    "scratch that", until you say another command.  Say "scratch that"
    to bring "worth" back.
 
->> Say "chuck" and the hat of "worth" again.  Type any letter with the
-   keyboard.  Then say "scratch that".
-
-   Expect: nothing changes, and the echo area says why.  "scratch that"
-   never undoes your typing; use C-/ for that.
+   With leyline (Tome's README says how), "scratch that" also undoes a
+   command that changed several buffers in all of them, and refuses once
+   you have typed since, so it never undoes your typing.
 
 
 * SLEEP AND WAKE

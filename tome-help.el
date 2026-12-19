@@ -5,7 +5,7 @@
 ;;; Commentary:
 
 ;; `tome-help' lists every action and command, custom ones included,
-;; with how to say it after `incant-spoken-forms' and the first
+;; with how to say it, as the voice engine says it, and the first
 ;; sentence of its documentation.
 
 ;;; Code:
@@ -23,9 +23,10 @@
 
 (defun tome-help-entries (registry)
   "REGISTRY's entries in definition order, as (NAME SAYINGS COMMAND)."
-  (mapcar (pcase-lambda (`(,name . ,props))
-            (list name (or (incant-grammar-sayings name) (list name)) (plist-get props :command)))
-          (reverse (symbol-value registry))))
+  (let ((tome--slots (tome-slots)))
+    (mapcar (pcase-lambda (`(,name . ,props))
+              (list name (tome-sayings name) (plist-get props :command)))
+            (reverse (symbol-value registry)))))
 
 (defun tome-help--section (title registry &optional filter)
   "Insert REGISTRY's entries under TITLE, only those with a saying
@@ -45,13 +46,13 @@ call it, and \"run\" for a command unless NO-RUN."
   (append
    (mapcan (pcase-lambda (`(,name . ,props))
              (when (memq function (list (plist-get props :command) (plist-get props :calls)))
-               (copy-sequence (or (incant-grammar-sayings name) (list name)))))
-           (append (reverse incant--actions) (reverse incant--commands)))
+               (copy-sequence (tome-sayings name))))
+           (append (reverse tome--actions) (reverse tome--commands)))
    (when-let* (((not no-run))
                ((commandp function))
                (spoken (tome-commands--spoken (symbol-name function)))
                ((eq (tome-commands-lookup spoken) function)))
-     (list (concat (incant-grammar--spoken "run") " " spoken)))))
+     (list (concat (tome-spoken "run") " " spoken)))))
 
 (defcustom tome-suggest-sayings nil
   "Non-nil to show, the first time a command is typed, what to say for it,
@@ -65,16 +66,17 @@ when an action or command calls it."
 (defun tome-help-suggest ()
   "Show what to say for the command just typed, once per command; for
 `post-command-hook'."
-  (let ((called incant-loop--called))
-    (setq incant-loop--called nil)
+  (let ((called tome--called))
+    (setq tome--called nil)
     (when-let* ((tome-suggest-sayings)
                 (command this-command)
                 ((symbolp command))
                 ((not (eq command called)))
-                ((not (get command 'incant-name)))
+                ((not (get command 'tome-name)))
                 ((not (memq command tome-help--suggested)))
-                ((not (memq command '(self-insert-command incant-voice-command incant-loop--call
-                                                          incant-loop--read)))))
+                ((not (eq command 'self-insert-command)))
+                ;; A voice event's command.
+                ((not (and (consp last-input-event) (not (mouse-event-p last-input-event))))))
       (push command tome-help--suggested)
       (when-let* ((sayings (tome-help-sayings command t)))
         (message "tome: say %s for %s"
@@ -106,14 +108,14 @@ string, those whose sayings contain it."
               "The last target can also be \"seek\" or \"seek back\" and its text:\n"
               "\"take seek total\".\n"
               "The lists: M-x tome-help-list.\n\n")
-      (tome-help--section "Actions" 'incant--actions filter)
+      (tome-help--section "Actions" 'tome--actions filter)
       (insert "\n")
-      (tome-help--section "Commands" 'incant--commands filter))))
+      (tome-help--section "Commands" 'tome--commands filter))))
 
 (defun tome-help-search (text)
   "List what to say for the actions and commands said with TEXT."
   (interactive (list (read-string "Search what to say: ")))
-  (tome-help (incant-grammar-normalize text)))
+  (tome-help (tome-normalize text)))
 
 (defconst tome-help--code-slots
   '(("operator" . :operators) ("comparison" . :comparisons) ("keyword" . :keywords)
@@ -163,9 +165,9 @@ LANGUAGE, (NAME . PROPERTIES), or the language at point."
         (insert (propertize (capitalize name) 'face 'help-for-help-header)
                 (if language (format " in %s" (car language)) "") "\n\n")
         (dolist (slot slots)
-          (dolist (word (cdr (assoc slot (incant-grammar-slots))))
+          (dolist (word (cdr (assoc slot (tome-slots))))
             (let ((value (tome-help--value slot word language own)))
-              (insert (format "  %-20s%s\n" (incant-grammar--spoken word) (or value ""))))))))))
+              (insert (format "  %-20s%s\n" (tome-spoken word) (or value ""))))))))))
 
 (defun tome-help-alphabet ()
   "List the letter words."

@@ -6,6 +6,7 @@ set -euo pipefail
 dir=$(cd "$(dirname "$0")/.." && pwd)
 case ${1:-} in
   prepare) "$dir/tools/deps.sh" ;;
-  run) exec "$dir/tools/emacs.sh" -l "$dir/tools/e2e.el" ;;
+  run) TOME_INCANT_EL=$(cd "${INCANT_EL_SOURCE:?set INCANT_EL_SOURCE to an incant.el checkout}" && pwd) \
+         exec "$dir/tools/emacs.sh" -l "$dir/tools/e2e.el" ;;
   *) echo "usage: $0 prepare|run" >&2; exit 2 ;;
 esac

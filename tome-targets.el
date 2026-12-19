@@ -14,8 +14,7 @@
 (require 'cursorfree-core)
 (require 'multiple-cursors)
 (require 'tome-compat-edit)
-(require 'incant-grammar)
-(require 'incant-actions)
+(require 'tome-registry)
 (require 'tome-words)
 (require 'tome-hats)
 (require 'tome-scopes)
@@ -40,7 +39,7 @@
                     and the target, replaces it
 NAME is said as it is, \"chuck NAME\", unless the vocabulary has it; a
 name that is a word, but not a mark's, is refused unless :unspoken."
-  (let ((slots (incant-grammar-word-slots name)))
+  (let ((slots (tome-word-slots name)))
     (when (and slots (not (memq 'mark slots)) (not (plist-get properties :unspoken)))
       (user-error "\"%s\" already means something else" name)))
   (setf (alist-get name tome--marks nil nil #'equal) properties))
@@ -48,7 +47,7 @@ name that is a word, but not a mark's, is refused unless :unspoken."
 (defun tome-custom-marks ()
   "The defined marks the vocabulary has no word for."
   (sort (seq-keep (pcase-lambda (`(,name . ,props))
-                    (unless (or (plist-get props :unspoken) (incant-grammar-word-slots name)) name))
+                    (unless (or (plist-get props :unspoken) (tome-word-slots name)) name))
                   tome--marks)
         #'string<))
 
@@ -193,9 +192,9 @@ modifier to widen, rather than the symbol there."
      (let ((name (string-join (delq nil (list color (plist-get shape :shape))) " ")))
        ;; A chain's snapshot is `tome--snapshot-hats''s, an utterance's
        ;; `tome-hats-snapshot''s.
-       (list (if-let* ((heard (or (cdr (assoc (list color letter (plist-get shape :shape)) incant-chain-snapshot))
-                                  (and incant-run-snapshot
-                                       (tome-hats-in-snapshot incant-run-snapshot
+       (list (if-let* ((heard (or (cdr (assoc (list color letter (plist-get shape :shape)) tome--chain-snapshot))
+                                  (and tome--screen-snapshot
+                                       (tome-hats-in-snapshot tome--screen-snapshot
                                                                  (tome-hats-spoken-style color (plist-get shape :shape))
                                                                  (tome-words-letter-char letter))))))
                  ;; Where the hat was when the chain was heard.
