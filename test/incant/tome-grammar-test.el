@@ -144,7 +144,7 @@ not taken for words that say nothing."
                                       :object-type 'alist :array-type 'list))
         (template (lambda (vocabulary id)
                     (seq-find (lambda (tm) (equal (alist-get 'id tm) id)) (alist-get 'templates vocabulary)))))
-    (should (equal (alist-get 'schema awake) 1))
+    (should (equal (alist-get 'schema awake) 2))
     (should (equal (alist-get 'extensions awake) '("meanings/1")))
     (should (equal (funcall template awake "<action> <target>") '((id . "<action> <target>") (text . "<action> <target>"))))
     ;; The helper hears the sleep words itself.
