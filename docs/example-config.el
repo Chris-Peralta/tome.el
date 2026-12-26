@@ -246,4 +246,7 @@
 ;; incant-check-microphone shows how yours reads.
 (setopt incant-normalize-microphone nil)
 
+;; Talon default, voice activity timeout
+(setopt incant-trailing-silence 0.3)
+
 ;;; example-config.el ends here

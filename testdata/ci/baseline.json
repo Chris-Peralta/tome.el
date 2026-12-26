@@ -1,5 +1,7 @@
 {
-  "config": "ctc-nemo-480-fp32-norm",
-  "fill": {"emacs": "testdata/emacs-commands.txt"},
-  "accuracy": 0.989247311827957
+  "config": "offline-ctc-parakeet-110m-norm",
+  "fill": {
+    "emacs": "testdata/emacs-commands.txt"
+  },
+  "accuracy": 0.967741935483871
 }
